@@ -1,0 +1,70 @@
+"use client";
+
+import { Plus, Users } from "lucide-react";
+import { ChannelInput } from "./ChannelInput";
+
+interface ChannelListProps {
+  channels: string[];
+  errors: Record<number, string>;
+  canAdd: boolean;
+  onChange: (index: number, value: string) => void;
+  onAdd: () => void;
+  onRemove: (index: number) => void;
+}
+
+export function ChannelList({
+  channels,
+  errors,
+  canAdd,
+  onChange,
+  onAdd,
+  onRemove,
+}: ChannelListProps) {
+  return (
+    <div>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Users className="size-3.5 text-foreground" aria-hidden="true" />
+          <h2 className="cf-label text-foreground">Channels</h2>
+        </div>
+        <span
+          className="border border-border bg-surface-2 px-2 py-1 text-[10px] font-medium uppercase tracking-[0.1em] text-muted"
+          aria-live="polite"
+        >
+          {channels.length} / 9 channels added
+        </span>
+      </div>
+
+      <div className="space-y-0.5">
+        {channels.map((value, index) => (
+          <ChannelInput
+            key={index}
+            index={index}
+            value={value}
+            error={errors[index]}
+            canRemove={channels.length > 1}
+            onChange={(next) => onChange(index, next)}
+            onRemove={() => onRemove(index)}
+          />
+        ))}
+      </div>
+
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <button
+          type="button"
+          onClick={onAdd}
+          disabled={!canAdd}
+          className="cf-btn cf-btn-secondary h-8 px-2.5 text-xs"
+        >
+          <Plus className="size-3.5" aria-hidden="true" />
+          Add channel
+        </button>
+        <p className="text-xs text-muted">
+          {canAdd
+            ? "Paste a username or a full Twitch channel URL."
+            : "Maximum of 9 channels reached."}
+        </p>
+      </div>
+    </div>
+  );
+}

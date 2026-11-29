@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Deep space nebula">
+  <defs>
+    <radialGradient id="nebula" cx="35%" cy="40%" r="65%">
+      <stop offset="0" stop-color="#7c3aed" stop-opacity="0.85"/>
+      <stop offset="0.5" stop-color="#312e81" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#050816" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="planet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c084fc"/>
+      <stop offset="0.5" stop-color="#7c3aed"/>
+      <stop offset="1" stop-color="#1e1b4b"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="#050816"/>
+  <rect width="640" height="360" fill="url(#nebula)"/>
+  <g fill="#e0e7ff">
+    <circle cx="82" cy="70" r="1.8"/><circle cx="142" cy="126" r="1.2"/>
+    <circle cx="206" cy="54" r="2"/><circle cx="270" cy="96" r="1.3"/>
+    <circle cx="330" cy="42" r="1.6"/><circle cx="402" cy="86" r="1.1"/>
+    <circle cx="470" cy="48" r="2"/><circle cx="548" cy="104" r="1.4"/>
+    <circle cx="600" cy="58" r="1.8"/><circle cx="120" cy="220" r="1.3"/>
+    <circle cx="196" cy="290" r="1.6"/><circle cx="540" cy="270" r="1.2"/>
+    <circle cx="590" cy="200" r="2"/><circle cx="470" cy="318" r="1.5"/>
+    <circle cx="60" cy="318" r="1.2"/><circle cx="360" cy="330" r="1.7"/>
+  </g>
+  <circle cx="438" cy="172" r="82" fill="url(#planet)"/>
+  <ellipse cx="438" cy="176" rx="132" ry="26" fill="none" stroke="#f5d0fe" stroke-width="8" opacity="0.55" transform="rotate(-16 438 176)"/>
+  <ellipse cx="438" cy="176" rx="150" ry="34" fill="none" stroke="#a855f7" stroke-width="2" opacity="0.4" transform="rotate(-16 438 176)"/>
+  <g fill="#0b0620" opacity="0.55">
+    <ellipse cx="410" cy="152" rx="26" ry="12" transform="rotate(-20 410 152)"/>
+    <ellipse cx="468" cy="196" rx="20" ry="9" transform="rotate(-20 468 196)"/>
+  </g>
+</svg>

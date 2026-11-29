@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Cozy stream room">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b2416"/>
+      <stop offset="1" stop-color="#1c120c"/>
+    </linearGradient>
+    <linearGradient id="window" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1e3a5f"/>
+      <stop offset="1" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#wall)"/>
+  <rect x="380" y="56" width="196" height="146" rx="8" fill="#0f0a07" stroke="#5b3a24" stroke-width="10"/>
+  <rect x="392" y="68" width="172" height="122" rx="2" fill="url(#window)"/>
+  <circle cx="506" cy="118" r="24" fill="#fde68a" opacity="0.7"/>
+  <g fill="#0f1d2b" opacity="0.85">
+    <path d="M392 190 392 150 420 150 420 132 444 132 444 158 470 158 470 140 500 140 500 168 526 168 526 148 564 148 564 190Z"/>
+  </g>
+  <rect x="0" y="268" width="640" height="92" fill="#24160e"/>
+  <rect x="56" y="196" width="210" height="74" rx="10" fill="#2f1d12"/>
+  <rect x="68" y="208" width="186" height="50" rx="5" fill="#0c1218"/>
+  <rect x="86" y="224" width="76" height="6" rx="3" fill="#a3e635" opacity="0.7"/>
+  <rect x="86" y="238" width="118" height="6" rx="3" fill="#f59e0b" opacity="0.5"/>
+  <g fill="#4d7c0f">
+    <path d="M548 268c-16-38-6-74 20-96-2 34 6 60 20 78-14 8-28 14-40 18Z"/>
+    <path d="M560 268c2-30 16-50 40-58-8 22-10 40-4 58Z" opacity="0.8"/>
+  </g>
+  <rect x="536" y="266" width="64" height="34" rx="6" fill="#5b3a24"/>
+  <circle cx="320" cy="84" r="28" fill="#fbbf24" opacity="0.15"/>
+  <g stroke="#fbbf24" stroke-width="2" opacity="0.35">
+    <path d="M320 20v18M280 32l12 14M360 32l-12 14M266 70h18M356 70h18"/>
+  </g>
+</svg>

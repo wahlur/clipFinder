@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Neon grid landscape">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#20103d"/>
+      <stop offset="0.55" stop-color="#4b1a7a"/>
+      <stop offset="1" stop-color="#120b20"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd166"/>
+      <stop offset="1" stop-color="#ff4fa3"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#sky)"/>
+  <circle cx="320" cy="168" r="86" fill="url(#sun)" opacity="0.9"/>
+  <g stroke="#7c3aed" stroke-width="1" opacity="0.55">
+    <path d="M0 236h640M0 262h640M0 294h640M0 334h640"/>
+    <path d="M320 210 40 360M320 210 160 360M320 210 260 360M320 210 380 360M320 210 480 360M320 210 600 360"/>
+  </g>
+  <g fill="none" stroke="#22d3ee" stroke-width="2" opacity="0.8">
+    <path d="M0 220h640"/>
+    <path d="M96 360 288 220M544 360 352 220"/>
+  </g>
+  <g fill="#0b0614" opacity="0.85">
+    <path d="M0 214 54 214 54 196 88 196 88 214 132 214 132 178 160 178 160 214 210 214 210 188 246 188 246 214 400 214 400 190 436 190 436 214 500 214 500 172 534 172 534 214 640 214 640 240 0 240Z"/>
+  </g>
+</svg>

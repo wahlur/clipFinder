@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Cyberpunk city skyline">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#071325"/>
+      <stop offset="0.6" stop-color="#10294f"/>
+      <stop offset="1" stop-color="#2b0f42"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#a855f7"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#sky)"/>
+  <circle cx="510" cy="92" r="42" fill="#e0f2fe" opacity="0.18"/>
+  <circle cx="510" cy="92" r="26" fill="#e0f2fe" opacity="0.7"/>
+  <g fill="#0a1424">
+    <rect x="18" y="190" width="62" height="170"/>
+    <rect x="92" y="140" width="46" height="220"/>
+    <rect x="150" y="216" width="74" height="144"/>
+    <rect x="238" y="108" width="54" height="252"/>
+    <rect x="304" y="168" width="82" height="192"/>
+    <rect x="400" y="130" width="48" height="230"/>
+    <rect x="460" y="206" width="70" height="154"/>
+    <rect x="544" y="156" width="42" height="204"/>
+    <rect x="598" y="226" width="42" height="134"/>
+  </g>
+  <g fill="url(#glow)" opacity="0.85">
+    <rect x="244" y="132" width="6" height="18"/>
+    <rect x="258" y="132" width="6" height="18"/>
+    <rect x="272" y="132" width="6" height="18"/>
+    <rect x="244" y="162" width="6" height="18"/>
+    <rect x="272" y="162" width="6" height="18"/>
+    <rect x="316" y="192" width="8" height="22"/>
+    <rect x="336" y="192" width="8" height="22"/>
+    <rect x="356" y="192" width="8" height="22"/>
+    <rect x="316" y="230" width="8" height="22"/>
+    <rect x="356" y="230" width="8" height="22"/>
+    <rect x="410" y="158" width="7" height="16"/>
+    <rect x="426" y="158" width="7" height="16"/>
+    <rect x="410" y="188" width="7" height="16"/>
+    <rect x="426" y="188" width="7" height="16"/>
+    <rect x="102" y="168" width="6" height="14"/>
+    <rect x="118" y="168" width="6" height="14"/>
+    <rect x="102" y="196" width="6" height="14"/>
+    <rect x="118" y="196" width="6" height="14"/>
+  </g>
+  <g stroke="#a855f7" stroke-width="2" opacity="0.75">
+    <path d="M0 262h640"/>
+    <path d="M0 318h640"/>
+  </g>
+  <g fill="#22d3ee" opacity="0.5">
+    <rect x="26" y="200" width="4" height="4"/><rect x="44" y="220" width="4" height="4"/>
+    <rect x="66" y="246" width="4" height="4"/><rect x="556" y="180" width="4" height="4"/>
+    <rect x="574" y="212" width="4" height="4"/><rect x="604" y="250" width="4" height="4"/>
+  </g>
+</svg>

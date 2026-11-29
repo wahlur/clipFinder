@@ -1,0 +1,411 @@
+import { describe, expect, it } from "vitest";
+import type { ChannelSearchResult } from "@/types/api";
+import type { Clip } from "@/types/clip";
+import {
+  collectSelectedClips,
+  creatorGroupKey,
+  filterAndSortClips,
+  filterClipsByChannel,
+  groupClipsByCreator,
+  sortClips,
+  summarizeChannels,
+  toggleCollapsedGroup,
+} from "./clips";
+
+function makeClip(overrides: Partial<Clip> & { id: string }): Clip {
+  return {
+    title: `Clip ${overrides.id}`,
+    url: `https://clips.twitch.tv/${overrides.id}`,
+    thumbnailUrl: "",
+    embedUrl: null,
+    viewCount: 0,
+    createdAt: "2026-01-01T00:00:00.000Z",
+    duration: 30,
+    broadcasterId: "b1",
+    broadcasterName: "Alpha",
+    creatorId: "c1",
+    creatorName: "Creator One",
+    ...overrides,
+  };
+}
+
+const FIXTURE: Clip[] = [
+  makeClip({
+    id: "newest-beta",
+    broadcasterId: "b2",
+    broadcasterName: "Beta",
+    creatorId: "c-zoe",
+    creatorName: "Zoe",
+    viewCount: 100,
+    createdAt: "2026-03-01T00:00:00.000Z",
+  }),
+  makeClip({
+    id: "mid-alpha",
+    broadcasterId: "b1",
+    broadcasterName: "alpha",
+    creatorId: "c-amy",
+    creatorName: "Amy",
+    viewCount: 300,
+    createdAt: "2026-02-01T00:00:00.000Z",
+  }),
+  makeClip({
+    id: "old-gamma",
+    broadcasterId: "b3",
+    broadcasterName: "Gamma",
+    creatorId: "c-amy-lower",
+    creatorName: "amy",
+    viewCount: 200,
+    createdAt: "2026-01-01T00:00:00.000Z",
+  }),
+  makeClip({
+    id: "old-alpha",
+    broadcasterId: "b1",
+    broadcasterName: "Alpha",
+    creatorId: "",
+    creatorName: "",
+    viewCount: 100,
+    createdAt: "2026-01-01T00:00:00.000Z",
+  }),
+];
+
+function ids(clips: readonly Clip[]): string[] {
+  return clips.map((clip) => clip.id);
+}
+
+describe("sortClips", () => {
+  it("sorts newest and oldest by parsed timestamps, not display strings", () => {
+    expect(ids(sortClips(FIXTURE, "newest"))).toEqual([
+      "newest-beta",
+      "mid-alpha",
+      "old-gamma",
+      "old-alpha",
+    ]);
+    expect(ids(sortClips(FIXTURE, "oldest"))).toEqual([
+      "old-gamma",
+      "old-alpha",
+      "mid-alpha",
+      "newest-beta",
+    ]);
+  });
+
+  it("sorts by numeric view counts with a newest-first tiebreak", () => {
+    expect(ids(sortClips(FIXTURE, "most-viewed"))).toEqual([
+      "mid-alpha",
+      "old-gamma",
+      "newest-beta",
+      "old-alpha",
+    ]);
+    expect(ids(sortClips(FIXTURE, "least-viewed"))).toEqual([
+      "newest-beta",
+      "old-alpha",
+      "old-gamma",
+      "mid-alpha",
+    ]);
+  });
+
+  it("sorts channels case-insensitively in both directions", () => {
+    expect(ids(sortClips(FIXTURE, "channel-asc"))).toEqual([
+      "mid-alpha",
+      "old-alpha",
+      "newest-beta",
+      "old-gamma",
+    ]);
+    expect(ids(sortClips(FIXTURE, "channel-desc"))).toEqual([
+      "old-gamma",
+      "newest-beta",
+      "mid-alpha",
+      "old-alpha",
+    ]);
+  });
+
+  it("sorts creators case-insensitively in both directions", () => {
+    expect(ids(sortClips(FIXTURE, "creator-asc"))).toEqual([
+      "mid-alpha",
+      "old-gamma",
+      "newest-beta",
+      "old-alpha",
+    ]);
+    expect(ids(sortClips(FIXTURE, "creator-desc"))).toEqual([
+      "newest-beta",
+      "mid-alpha",
+      "old-gamma",
+      "old-alpha",
+    ]);
+  });
+
+  it("keeps blank channel and creator names last in both directions", () => {
+    const clips = [
+      makeClip({ id: "blank", broadcasterName: "  ", creatorName: "" }),
+      makeClip({ id: "named", broadcasterName: "Alpha", creatorName: "Amy" }),
+    ];
+
+    expect(ids(sortClips(clips, "channel-asc"))).toEqual(["named", "blank"]);
+    expect(ids(sortClips(clips, "channel-desc"))).toEqual(["named", "blank"]);
+    expect(ids(sortClips(clips, "creator-asc"))).toEqual(["named", "blank"]);
+    expect(ids(sortClips(clips, "creator-desc"))).toEqual(["named", "blank"]);
+  });
+
+  it("is stable for identical keys and never mutates the source", () => {
+    const clips = [
+      makeClip({ id: "a" }),
+      makeClip({ id: "b" }),
+      makeClip({ id: "c" }),
+      makeClip({ id: "d" }),
+    ];
+    const snapshot = ids(clips);
+
+    expect(ids(sortClips(clips, "newest"))).toEqual(["a", "b", "c", "d"]);
+    expect(ids(sortClips(clips, "creator-desc"))).toEqual(["a", "b", "c", "d"]);
+    expect(ids(clips)).toEqual(snapshot);
+  });
+});
+
+describe("channel filtering", () => {
+  it("filters locally by broadcaster ID", () => {
+    expect(ids(filterClipsByChannel(FIXTURE, ["b1"]))).toEqual([
+      "mid-alpha",
+      "old-alpha",
+    ]);
+    expect(ids(filterClipsByChannel(FIXTURE, ["b1", "b3"]))).toEqual([
+      "mid-alpha",
+      "old-gamma",
+      "old-alpha",
+    ]);
+  });
+
+  it("shows nothing when no channels are selected", () => {
+    expect(filterClipsByChannel(FIXTURE, [])).toEqual([]);
+  });
+
+  it("ignores unknown channel IDs", () => {
+    expect(filterClipsByChannel(FIXTURE, ["missing"])).toEqual([]);
+  });
+
+  it("combines filtering and sorting without refetching", () => {
+    expect(ids(filterAndSortClips(FIXTURE, ["b1"], "oldest"))).toEqual([
+      "old-alpha",
+      "mid-alpha",
+    ]);
+  });
+});
+
+describe("creator grouping", () => {
+  it("groups by creator ID even when display names differ", () => {
+    const clips = [
+      makeClip({ id: "a", creatorId: "c-1", creatorName: "Creator One" }),
+      makeClip({ id: "b", creatorId: "c-1", creatorName: "Creator Renamed" }),
+      makeClip({ id: "c", creatorId: "c-2", creatorName: "Creator One" }),
+    ];
+
+    const groups = groupClipsByCreator(clips);
+
+    expect(groups).toHaveLength(2);
+    expect(ids(groups[0].clips)).toEqual(["a", "b"]);
+    expect(groups[0].creatorName).toBe("Creator One");
+    expect(groups[1].creatorName).toBe("Creator One");
+    expect(groups[1].key).not.toBe(groups[0].key);
+  });
+
+  it("uses the clip creator, not the broadcaster", () => {
+    const clips = [
+      makeClip({ id: "a", broadcasterId: "b1", creatorId: "c-1" }),
+      makeClip({ id: "b", broadcasterId: "b2", creatorId: "c-1" }),
+      makeClip({ id: "c", broadcasterId: "b1", creatorId: "c-2" }),
+    ];
+
+    const groups = groupClipsByCreator(clips);
+    expect(groups).toHaveLength(2);
+    expect(ids(groups[0].clips)).toEqual(["a", "b"]);
+  });
+
+  it("falls back to case-insensitive names when IDs are missing", () => {
+    const clips = [
+      makeClip({ id: "a", creatorId: "", creatorName: "Same Name" }),
+      makeClip({ id: "b", creatorId: "", creatorName: " same name " }),
+      makeClip({ id: "c", creatorId: "", creatorName: "" }),
+      makeClip({ id: "d", creatorId: "", creatorName: "   " }),
+    ];
+
+    const groups = groupClipsByCreator(clips);
+
+    expect(groups).toHaveLength(2);
+    expect(ids(groups[0].clips)).toEqual(["a", "b"]);
+    expect(groups[0].creatorName).toBe("Same Name");
+    expect(ids(groups[1].clips)).toEqual(["c", "d"]);
+    expect(groups[1].creatorName).toBe("Unknown creator");
+    expect(groups[1].key).toBe("name:unknown");
+  });
+
+  it("exposes stable keys for collapse state across pages", () => {
+    const first = makeClip({ id: "a", creatorId: "c-1", creatorName: "One" });
+    const second = makeClip({ id: "b", creatorId: "c-1", creatorName: "One" });
+
+    expect(creatorGroupKey(first)).toBe(creatorGroupKey(second));
+  });
+
+  it("keeps each creator's clips together and counts them", () => {
+    const clips = [
+      makeClip({ id: "a", creatorId: "c-1" }),
+      makeClip({ id: "b", creatorId: "c-2" }),
+      makeClip({ id: "c", creatorId: "c-1" }),
+    ];
+
+    const groups = groupClipsByCreator(clips);
+    expect(groups.map((group) => group.clips.length)).toEqual([2, 1]);
+    expect(groups.flatMap((group) => ids(group.clips))).toEqual(["a", "c", "b"]);
+  });
+
+  it("toggles collapse state immutably", () => {
+    const original = new Set<string>();
+    const collapsed = toggleCollapsedGroup(original, "id:c-1");
+    const restored = toggleCollapsedGroup(collapsed, "id:c-1");
+
+    expect(original.size).toBe(0);
+    expect(collapsed.has("id:c-1")).toBe(true);
+    expect(restored.has("id:c-1")).toBe(false);
+  });
+});
+
+describe("selection", () => {
+  it("resolves by stable clip ID across sorting, filtering, grouping, and paging", () => {
+    const selected = new Set(["mid-alpha", "old-gamma"]);
+    const sorted = sortClips(FIXTURE, "oldest");
+    const filtered = filterClipsByChannel(sorted, ["b1"]);
+    const grouped = groupClipsByCreator(sorted).flatMap((group) => group.clips);
+    const paged = [...sorted, makeClip({ id: "page-two" })];
+
+    expect(ids(collectSelectedClips(sorted, selected))).toEqual([
+      "old-gamma",
+      "mid-alpha",
+    ]);
+    expect(ids(collectSelectedClips(filtered, selected))).toEqual(["mid-alpha"]);
+    expect(ids(collectSelectedClips(grouped, selected))).toEqual([
+      "old-gamma",
+      "mid-alpha",
+    ]);
+    expect(ids(collectSelectedClips(paged, selected))).toEqual([
+      "old-gamma",
+      "mid-alpha",
+    ]);
+    expect(collectSelectedClips(paged, selected).some((clip) => clip.id === "page-two")).toBe(
+      false,
+    );
+  });
+});
+
+function channel(
+  overrides: Partial<ChannelSearchResult> & { input: string },
+): ChannelSearchResult {
+  return {
+    id: "b1",
+    name: overrides.input,
+    state: "ok",
+    message: null,
+    cursor: null,
+    hasMore: false,
+    count: 0,
+    ...overrides,
+  };
+}
+
+describe("summarizeChannels", () => {
+  it("keeps empty, failed, and unresolved channels visible with zero counts", () => {
+    const clips = [makeClip({ id: "a", broadcasterId: "b1" })];
+    const summaries = summarizeChannels(
+      [
+        channel({ input: "alpha", name: "Alpha", id: "b1" }),
+        channel({ input: "empty", name: "Empty", id: "b2", state: "empty" }),
+        channel({
+          input: "broken",
+          name: "Broken",
+          id: "b3",
+          state: "failed",
+          message: "Boom",
+        }),
+        channel({ input: "ghost", name: "ghost", id: null, state: "invalid" }),
+      ],
+      clips,
+    );
+
+    expect(summaries.map((summary) => summary.name)).toEqual([
+      "Alpha",
+      "Broken",
+      "Empty",
+      "ghost",
+    ]);
+    expect(summaries.find((summary) => summary.name === "Alpha")?.loadedCount).toBe(1);
+    expect(summaries.find((summary) => summary.name === "Empty")?.state).toBe("empty");
+    expect(summaries.find((summary) => summary.name === "Broken")?.state).toBe("failed");
+    expect(summaries.find((summary) => summary.name === "ghost")?.id).toBeNull();
+    expect(summaries.find((summary) => summary.name === "Broken")?.message).toBe("Boom");
+  });
+
+  it("does not report a channel as empty after earlier pages returned clips", () => {
+    const clips = [makeClip({ id: "a", broadcasterId: "b1" })];
+    const [summary] = summarizeChannels(
+      [channel({ input: "alpha", id: "b1", state: "empty" })],
+      clips,
+    );
+
+    expect(summary.state).toBe("ok");
+    expect(summary.loadedCount).toBe(1);
+  });
+
+  it("reports whether more pages are available", () => {
+    const [summary] = summarizeChannels(
+      [
+        channel({
+          input: "alpha",
+          state: "incomplete",
+          hasMore: true,
+          cursor: "next",
+        }),
+      ],
+      [],
+    );
+
+    expect(summary.hasMore).toBe(true);
+  });
+});
+
+describe("large result sets", () => {
+  function dataset(size: number): Clip[] {
+    return Array.from({ length: size }, (_, index) =>
+      makeClip({
+        id: `clip-${index}`,
+        broadcasterId: `b${index % 9}`,
+        broadcasterName: `Channel ${index % 9}`,
+        creatorId: `c${index % 40}`,
+        creatorName: `Creator ${index % 40}`,
+        viewCount: (index * 7919) % 100_000,
+        createdAt: new Date(Date.UTC(2026, 0, 1) + index * 60_000).toISOString(),
+      }),
+    );
+  }
+
+  it.each([100, 500, 1000, 2000])(
+    "sorts, filters, and groups %i clips within a safe bound",
+    (size) => {
+      const clips = dataset(size);
+      const active = Array.from({ length: 9 }, (_, index) => `b${index}`);
+
+      const startedAt = performance.now();
+      const sorted = sortClips(clips, "most-viewed");
+      const filtered = filterAndSortClips(clips, active.slice(0, 4), "creator-asc");
+      const groups = groupClipsByCreator(sorted);
+      const elapsed = performance.now() - startedAt;
+
+      expect(sorted).toHaveLength(size);
+      expect(filtered).toHaveLength(
+        clips.filter((clip) => active.slice(0, 4).includes(clip.broadcasterId)).length,
+      );
+      expect(groups.length).toBeGreaterThan(0);
+      // Generous ceiling: catches accidental quadratic work without being flaky.
+      expect(elapsed).toBeLessThan(1_000);
+
+      console.log(
+        `[clips perf] ${size} clips: sort+filter+group ${elapsed.toFixed(1)}ms`,
+      );
+    },
+  );
+});
