@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findNextEmptyChannelIndex } from "./channels";
+import { findNextEmptyChannelIndex, getChannelEnterAction } from "./channels";
 
 describe("findNextEmptyChannelIndex", () => {
   it("returns the immediately following input when it is empty", () => {
@@ -46,5 +46,56 @@ describe("findNextEmptyChannelIndex", () => {
     findNextEmptyChannelIndex(channels, 0);
 
     expect(channels).toEqual(["a", "", "b"]);
+  });
+});
+
+describe("getChannelEnterAction", () => {
+  it("focuses an existing empty slot before adding a new one", () => {
+    expect(getChannelEnterAction(["first", "", ""], 0, true)).toEqual({
+      type: "focus",
+      index: 1,
+    });
+  });
+
+  it("skips populated slots", () => {
+    expect(getChannelEnterAction(["a", "b", "", "c"], 0, true)).toEqual({
+      type: "focus",
+      index: 2,
+    });
+  });
+
+  it("adds a slot when every later slot is filled and the entry has text", () => {
+    expect(getChannelEnterAction(["a", "b", "c"], 0, true)).toEqual({
+      type: "add",
+    });
+  });
+
+  it("adds a slot from the last filled input", () => {
+    expect(getChannelEnterAction(["a"], 0, true)).toEqual({ type: "add" });
+  });
+
+  it("does not add a slot when the channel limit is reached", () => {
+    expect(getChannelEnterAction(["a", "b", "c"], 0, false)).toEqual({
+      type: "none",
+    });
+  });
+
+  it("does not add a slot from an empty input", () => {
+    expect(getChannelEnterAction([""], 0, true)).toEqual({ type: "none" });
+    expect(getChannelEnterAction(["a", "   "], 1, true)).toEqual({
+      type: "none",
+    });
+  });
+
+  it("does not add a slot for an out-of-range input", () => {
+    expect(getChannelEnterAction(["a"], 3, true)).toEqual({ type: "none" });
+  });
+
+  it("does not mutate the channel list", () => {
+    const channels = ["a", "b"];
+
+    getChannelEnterAction(channels, 0, true);
+
+    expect(channels).toEqual(["a", "b"]);
   });
 });

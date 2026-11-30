@@ -15,3 +15,29 @@ export function findNextEmptyChannelIndex(
 
   return null;
 }
+
+export type ChannelEnterAction =
+  | { type: "focus"; index: number }
+  | { type: "add" }
+  | { type: "none" };
+
+/**
+ * Decides what Enter in a channel input should do. Existing empty slots take
+ * priority. When none remain, a new slot is added for a non-empty entry as
+ * long as the channel limit has not been reached.
+ */
+export function getChannelEnterAction(
+  channels: readonly string[],
+  currentIndex: number,
+  canAdd: boolean,
+): ChannelEnterAction {
+  const nextIndex = findNextEmptyChannelIndex(channels, currentIndex);
+  if (nextIndex !== null) return { type: "focus", index: nextIndex };
+
+  const current = channels[currentIndex];
+  if (canAdd && current !== undefined && current.trim().length > 0) {
+    return { type: "add" };
+  }
+
+  return { type: "none" };
+}

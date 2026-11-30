@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Plus, Users } from "lucide-react";
-import { findNextEmptyChannelIndex } from "@/utils/channels";
+import { getChannelEnterAction } from "@/utils/channels";
 import { ChannelInput } from "./ChannelInput";
 
 interface ChannelListProps {
@@ -23,12 +23,28 @@ export function ChannelList({
   onRemove,
 }: ChannelListProps) {
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
+  const pendingFocusRef = useRef<number | null>(null);
 
-  function focusNextEmptyChannel(index: number) {
-    const nextIndex = findNextEmptyChannelIndex(channels, index);
-    if (nextIndex === null) return;
+  useEffect(() => {
+    const index = pendingFocusRef.current;
+    if (index === null) return;
 
-    inputRefs.current[nextIndex]?.focus();
+    pendingFocusRef.current = null;
+    inputRefs.current[index]?.focus();
+  }, [channels.length]);
+
+  function handleChannelEnter(index: number) {
+    const action = getChannelEnterAction(channels, index, canAdd);
+
+    if (action.type === "focus") {
+      inputRefs.current[action.index]?.focus();
+      return;
+    }
+
+    if (action.type === "add") {
+      pendingFocusRef.current = channels.length;
+      onAdd();
+    }
   }
 
   return (
@@ -59,7 +75,7 @@ export function ChannelList({
             }}
             onChange={(next) => onChange(index, next)}
             onRemove={() => onRemove(index)}
-            onEnter={() => focusNextEmptyChannel(index)}
+            onEnter={() => handleChannelEnter(index)}
           />
         ))}
       </div>
