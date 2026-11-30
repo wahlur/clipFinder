@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { createThemeInitScript } from "@/lib/theme/theme";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -38,9 +39,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
+        {/* Applies a saved theme before the first paint; the class is expected
+            to differ from the server markup, so hydration warnings are muted. */}
+        <script dangerouslySetInnerHTML={{ __html: createThemeInitScript() }} />
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />

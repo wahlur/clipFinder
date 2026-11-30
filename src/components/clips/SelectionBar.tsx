@@ -36,21 +36,23 @@ export function SelectionBar({
       role="region"
       aria-label="Clip URL export"
     >
-      <div className="animate-enter mx-auto w-full max-w-4xl border border-foreground bg-foreground px-3 py-3 text-[#fafafa] sm:px-4">
+      <div className="animate-enter mx-auto w-full max-w-4xl border border-[var(--cf-inverse-bg)] bg-[var(--cf-inverse-bg)] px-3 py-3 text-[var(--cf-inverse-fg)] sm:px-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-start gap-2.5">
-            <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center border border-white/25 text-white">
+            <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center border border-[var(--cf-inverse-border)] text-[var(--cf-inverse-fg)]">
               <Check className="size-4" aria-hidden="true" />
             </span>
             <div className="min-w-0">
               <p className="truncate text-sm font-medium">
                 <span className="tabular-nums">{selectedCount}</span> clip
                 {selectedCount === 1 ? "" : "s"} selected
-                <span className="text-white/55"> · </span>
-                <span className="tabular-nums text-white/70">{loadedCount}</span>{" "}
+                <span className="text-[var(--cf-inverse-muted)]"> · </span>
+                <span className="tabular-nums text-[var(--cf-inverse-soft)]">
+                  {loadedCount}
+                </span>{" "}
                 loaded
               </p>
-              <p className="mt-0.5 text-[11px] leading-4 text-white/55">
+              <p className="mt-0.5 text-[11px] leading-4 text-[var(--cf-inverse-muted)]">
                 Copy standard Twitch URLs for your preferred batch downloader.
               </p>
             </div>
@@ -61,7 +63,7 @@ export function SelectionBar({
               type="button"
               onClick={onCopySelected}
               disabled={!hasSelection || busy}
-              className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[2px] border border-white bg-white px-3 text-xs font-medium text-foreground transition-colors hover:bg-[#e4e4e7] disabled:cursor-not-allowed disabled:border-white/25 disabled:bg-transparent disabled:text-white/40 sm:flex-none sm:px-4"
+              className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[2px] border border-[var(--cf-inverse-button-bg)] bg-[var(--cf-inverse-button-bg)] px-3 text-xs font-medium text-[var(--cf-inverse-button-fg)] transition-colors hover:bg-[var(--cf-inverse-button-hover)] disabled:cursor-not-allowed disabled:border-[var(--cf-inverse-border)] disabled:bg-transparent disabled:text-[var(--cf-inverse-disabled)] sm:flex-none sm:px-4"
             >
               <Copy className="size-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Copy selected URLs</span>
@@ -71,7 +73,7 @@ export function SelectionBar({
               type="button"
               onClick={onCopyLoaded}
               disabled={busy}
-              className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[2px] border border-white/30 px-3 text-xs font-medium text-white/80 transition-colors hover:border-white hover:text-white disabled:cursor-not-allowed disabled:border-white/15 disabled:text-white/35 sm:flex-none"
+              className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[2px] border border-[var(--cf-inverse-border)] px-3 text-xs font-medium text-[var(--cf-inverse-soft)] transition-colors hover:border-[var(--cf-inverse-border-strong)] hover:text-[var(--cf-inverse-fg)] disabled:cursor-not-allowed disabled:border-[var(--cf-inverse-border)] disabled:text-[var(--cf-inverse-disabled)] sm:flex-none"
             >
               <ListChecks className="size-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Copy all loaded URLs</span>
@@ -83,7 +85,7 @@ export function SelectionBar({
                 onClick={onClear}
                 aria-label="Clear selection"
                 title="Clear selection"
-                className="inline-flex size-9 shrink-0 items-center justify-center rounded-[2px] border border-white/30 text-white/80 transition-colors hover:border-white hover:text-white"
+                className="inline-flex size-9 shrink-0 items-center justify-center rounded-[2px] border border-[var(--cf-inverse-border)] text-[var(--cf-inverse-soft)] transition-colors hover:border-[var(--cf-inverse-border-strong)] hover:text-[var(--cf-inverse-fg)]"
               >
                 <X className="size-3.5" aria-hidden="true" />
               </button>
@@ -93,7 +95,7 @@ export function SelectionBar({
 
         <div className="mt-2 min-h-4" aria-live="polite">
           {notice ? (
-            <p className="flex items-start gap-1.5 text-[11px] leading-4 text-white">
+            <p className="flex items-start gap-1.5 text-[11px] leading-4 text-[var(--cf-inverse-fg)]">
               {notice.tone === "success" ? (
                 <Check className="mt-0.5 size-3 shrink-0" aria-hidden="true" />
               ) : (
@@ -105,7 +107,7 @@ export function SelectionBar({
               <span>{notice.message}</span>
             </p>
           ) : (
-            <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-white/60">
+            <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-[var(--cf-inverse-muted)]">
               Selection stays intact while you sort, filter, group, or load more.
             </p>
           )}

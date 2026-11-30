@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
-  ArrowRight,
   FilterX,
   Info,
   Loader2,
@@ -872,35 +871,6 @@ export function ClipExplorer() {
           </div>
         </section>
       </div>
-
-      <section
-        id="roadmap"
-        className="border-t border-foreground bg-foreground text-[#fafafa]"
-      >
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-end sm:justify-between sm:px-6 sm:py-12 lg:px-8">
-          <div className="max-w-2xl">
-            <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-white/50">
-              04 / Clipboard export
-            </p>
-            <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
-              Search anonymously. Copy clean URLs.
-            </h2>
-            <p className="mt-2 max-w-xl text-sm leading-6 text-white/60">
-              Select clips and copy their standard Twitch URLs, one per line, then
-              paste them into your preferred batch downloader. Searching, browsing,
-              and selection stay login-free. ClipFinder organizes clips; it does not
-              download or package video files.
-            </p>
-          </div>
-          <a
-            href="#search"
-            className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-[2px] border border-white bg-white px-4 text-sm font-medium text-foreground transition-colors hover:bg-[#e4e4e7]"
-          >
-            Start a search
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </a>
-        </div>
-      </section>
 
       {clips.length > 0 ? (
         <SelectionBar

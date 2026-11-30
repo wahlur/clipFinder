@@ -1,10 +1,5 @@
 import { Clapperboard } from "lucide-react";
-
-const NAV_ITEMS = [
-  { href: "#search", label: "Search" },
-  { href: "#results", label: "Results" },
-  { href: "#roadmap", label: "Roadmap" },
-];
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 export function Header() {
   return (
@@ -15,7 +10,7 @@ export function Header() {
           className="flex min-w-0 items-center gap-2.5 text-foreground"
           aria-label="ClipFinder home"
         >
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-[2px] bg-foreground text-[#fafafa]">
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-[2px] bg-foreground text-background">
             <Clapperboard className="size-4" aria-hidden="true" />
           </span>
           <span className="text-[13px] font-semibold uppercase tracking-[0.12em]">
@@ -23,29 +18,12 @@ export function Header() {
           </span>
         </a>
 
-        <nav
-          aria-label="Primary"
-          className="hidden items-center gap-7 text-xs text-muted md:flex"
-        >
-          {NAV_ITEMS.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="transition-colors hover:text-foreground"
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
-
         <div className="flex items-center gap-2">
-          <span className="hidden items-center border border-border px-2 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-muted sm:inline-flex">
-            Phase 4
-          </span>
           <a href="#search" className="cf-btn cf-btn-primary h-8 px-3 text-xs">
             <span className="hidden sm:inline">Search clips</span>
             <span className="sm:hidden">Search</span>
           </a>
+          <ThemeToggle />
         </div>
       </div>
     </header>

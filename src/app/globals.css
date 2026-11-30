@@ -1,23 +1,26 @@
 @import "tailwindcss";
 
+/* Class-based dark mode: the pre-paint script adds `dark` to <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
-  --color-background: #f4f4f5;
-  --color-surface: #ffffff;
-  --color-surface-2: #fafafa;
-  --color-surface-3: #e4e4e7;
-  --color-border: #d4d4d8;
-  --color-border-strong: #a1a1aa;
-  --color-foreground: #18181b;
-  --color-muted: #6b6b73;
-  --color-muted-strong: #3f3f46;
-  --color-accent: #18181b;
-  --color-accent-strong: #27272a;
-  --color-accent-soft: #f4f4f5;
-  --color-success: #18181b;
-  --color-warning: #52525b;
-  --color-danger: #18181b;
-  --color-dark: #18181b;
-  --color-dark-text: #fafafa;
+  --color-background: var(--cf-background);
+  --color-surface: var(--cf-surface);
+  --color-surface-2: var(--cf-surface-2);
+  --color-surface-3: var(--cf-surface-3);
+  --color-border: var(--cf-border);
+  --color-border-strong: var(--cf-border-strong);
+  --color-foreground: var(--cf-foreground);
+  --color-muted: var(--cf-muted);
+  --color-muted-strong: var(--cf-muted-strong);
+  --color-accent: var(--cf-accent);
+  --color-accent-strong: var(--cf-accent-strong);
+  --color-accent-soft: var(--cf-accent-soft);
+  --color-success: var(--cf-success);
+  --color-warning: var(--cf-warning);
+  --color-danger: var(--cf-danger);
+  --color-dark: var(--cf-dark);
+  --color-dark-text: var(--cf-dark-text);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --radius-xs: 1px;
@@ -31,6 +34,84 @@
 
 :root {
   color-scheme: light;
+
+  --cf-background: #f4f4f5;
+  --cf-surface: #ffffff;
+  --cf-surface-2: #fafafa;
+  --cf-surface-3: #e4e4e7;
+  --cf-border: #d4d4d8;
+  --cf-border-strong: #a1a1aa;
+  --cf-foreground: #18181b;
+  --cf-muted: #6b6b73;
+  --cf-muted-strong: #3f3f46;
+  --cf-accent: #18181b;
+  --cf-accent-strong: #27272a;
+  --cf-accent-soft: #f4f4f5;
+  --cf-success: #18181b;
+  --cf-warning: #52525b;
+  --cf-danger: #18181b;
+  --cf-dark: #18181b;
+  --cf-dark-text: #fafafa;
+
+  --cf-primary-hover: #27272a;
+  --cf-placeholder: #a1a1aa;
+  --cf-scrollbar: #a1a1aa;
+  --cf-scrollbar-hover: #71717a;
+  --cf-chip-count-bg: #f4f4f5;
+  --cf-chip-count-accent-bg: rgb(255 255 255 / 0.16);
+
+  /* Inverted surfaces (selection bar, copy actions). */
+  --cf-inverse-bg: #18181b;
+  --cf-inverse-fg: #fafafa;
+  --cf-inverse-muted: rgb(255 255 255 / 0.55);
+  --cf-inverse-soft: rgb(255 255 255 / 0.7);
+  --cf-inverse-border: rgb(255 255 255 / 0.25);
+  --cf-inverse-border-strong: #ffffff;
+  --cf-inverse-button-bg: #ffffff;
+  --cf-inverse-button-fg: #18181b;
+  --cf-inverse-button-hover: #e4e4e7;
+  --cf-inverse-disabled: rgb(255 255 255 / 0.4);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --cf-background: #0a0a0b;
+  --cf-surface: #161618;
+  --cf-surface-2: #1d1d20;
+  --cf-surface-3: #2a2a2e;
+  --cf-border: #2e2e33;
+  --cf-border-strong: #52525b;
+  --cf-foreground: #f4f4f5;
+  --cf-muted: #a1a1aa;
+  --cf-muted-strong: #d4d4d8;
+  --cf-accent: #f4f4f5;
+  --cf-accent-strong: #e4e4e7;
+  --cf-accent-soft: #1d1d20;
+  --cf-success: #f4f4f5;
+  --cf-warning: #a1a1aa;
+  --cf-danger: #f4f4f5;
+  --cf-dark: #f4f4f5;
+  --cf-dark-text: #0a0a0b;
+
+  --cf-primary-hover: #e4e4e7;
+  --cf-placeholder: #8b8b93;
+  --cf-scrollbar: #52525b;
+  --cf-scrollbar-hover: #71717a;
+  --cf-chip-count-bg: #26262b;
+  --cf-chip-count-accent-bg: rgb(0 0 0 / 0.12);
+
+  /* Keep the selection bar dark in dark mode instead of turning it white. */
+  --cf-inverse-bg: #1d1d20;
+  --cf-inverse-fg: #f4f4f5;
+  --cf-inverse-muted: rgb(244 244 245 / 0.6);
+  --cf-inverse-soft: rgb(244 244 245 / 0.75);
+  --cf-inverse-border: rgb(244 244 245 / 0.18);
+  --cf-inverse-border-strong: #f4f4f5;
+  --cf-inverse-button-bg: #f4f4f5;
+  --cf-inverse-button-fg: #0a0a0b;
+  --cf-inverse-button-hover: #e4e4e7;
+  --cf-inverse-disabled: rgb(244 244 245 / 0.4);
 }
 
 html {
@@ -48,17 +129,13 @@ body {
 }
 
 ::selection {
-  background: #18181b;
-  color: #fafafa;
+  background: var(--color-foreground);
+  color: var(--color-background);
 }
 
 :focus-visible {
   outline: 2px solid var(--color-foreground);
   outline-offset: 2px;
-}
-
-input[type="date"] {
-  color-scheme: light;
 }
 
 input[type="date"]::-webkit-calendar-picker-indicator {
@@ -68,7 +145,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #a1a1aa transparent;
+  scrollbar-color: var(--cf-scrollbar) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -77,12 +154,12 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 *::-webkit-scrollbar-thumb {
-  background: #a1a1aa;
+  background: var(--cf-scrollbar);
   border-radius: 2px;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background: #71717a;
+  background: var(--cf-scrollbar-hover);
 }
 
 /* Prevent layout shift when a clip viewer locks body scrolling. */
@@ -144,7 +221,7 @@ html.overflow-hidden {
   }
 
   .cf-input::placeholder {
-    color: #a1a1aa;
+    color: var(--cf-placeholder);
   }
 
   .cf-input:hover {
@@ -189,12 +266,12 @@ html.overflow-hidden {
   .cf-btn-primary {
     border-color: var(--color-foreground);
     background-color: var(--color-foreground);
-    color: #fafafa;
+    color: var(--color-background);
   }
 
   .cf-btn-primary:hover:not(:disabled) {
-    border-color: #27272a;
-    background-color: #27272a;
+    border-color: var(--cf-primary-hover);
+    background-color: var(--cf-primary-hover);
   }
 
   .cf-btn-secondary {
@@ -236,12 +313,12 @@ html.overflow-hidden {
   .cf-chip[aria-pressed="true"] {
     border-color: var(--color-foreground);
     background-color: var(--color-foreground);
-    color: #fafafa;
+    color: var(--color-background);
   }
 
   .cf-chip-count {
     border-radius: 1px;
-    background-color: #f4f4f5;
+    background-color: var(--cf-chip-count-bg);
     padding: 0.125rem 0.375rem;
     font-size: 0.625rem;
     font-variant-numeric: tabular-nums;
@@ -249,7 +326,7 @@ html.overflow-hidden {
   }
 
   .cf-chip[aria-pressed="true"] .cf-chip-count {
-    background-color: rgba(255, 255, 255, 0.16);
-    color: #fafafa;
+    background-color: var(--cf-chip-count-accent-bg);
+    color: var(--color-background);
   }
 }

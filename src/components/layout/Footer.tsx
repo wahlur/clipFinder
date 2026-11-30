@@ -8,10 +8,6 @@ export function Footer() {
           <span className="font-medium uppercase tracking-[0.12em] text-foreground">
             ClipFinder
           </span>
-          <span aria-hidden="true" className="text-border-strong">
-            /
-          </span>
-          <span>Phase 4 — clipboard URL export</span>
         </div>
 
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">

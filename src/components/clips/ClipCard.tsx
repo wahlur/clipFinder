@@ -66,7 +66,7 @@ function ClipCardComponent({ clip, selected, onToggle, onOpen }: ClipCardProps) 
           <span
             className={`flex size-4 items-center justify-center border transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-foreground ${
               selected
-                ? "border-foreground bg-foreground text-white"
+                ? "border-foreground bg-foreground text-background"
                 : "border-border-strong bg-surface text-transparent"
             }`}
             aria-hidden="true"
