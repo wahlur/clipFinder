@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type Ref } from "react";
 import { AlertCircle, AtSign, Link2, X } from "lucide-react";
 import { extractUsername, validateUsername } from "@/utils/validation";
 
@@ -9,8 +9,10 @@ interface ChannelInputProps {
   value: string;
   error?: string;
   canRemove: boolean;
+  inputRef?: Ref<HTMLInputElement>;
   onChange: (value: string) => void;
   onRemove: () => void;
+  onEnter?: () => void;
 }
 
 export function ChannelInput({
@@ -18,8 +20,10 @@ export function ChannelInput({
   value,
   error,
   canRemove,
+  inputRef,
   onChange,
   onRemove,
+  onEnter,
 }: ChannelInputProps) {
   const inputId = `channel-input-${index}`;
   const errorId = `channel-error-${index}`;
@@ -40,6 +44,7 @@ export function ChannelInput({
           aria-hidden="true"
         />
         <input
+          ref={inputRef}
           id={inputId}
           type="text"
           inputMode="url"
@@ -48,6 +53,11 @@ export function ChannelInput({
           spellCheck={false}
           value={value}
           onChange={(event) => onChange(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+            event.preventDefault();
+            onEnter?.();
+          }}
           onBlur={() => setTouched(true)}
           placeholder="twitch.tv/channel or channel name"
           aria-invalid={Boolean(error)}

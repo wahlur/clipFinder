@@ -1,6 +1,8 @@
 "use client";
 
+import { useRef } from "react";
 import { Plus, Users } from "lucide-react";
+import { findNextEmptyChannelIndex } from "@/utils/channels";
 import { ChannelInput } from "./ChannelInput";
 
 interface ChannelListProps {
@@ -20,6 +22,15 @@ export function ChannelList({
   onAdd,
   onRemove,
 }: ChannelListProps) {
+  const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
+
+  function focusNextEmptyChannel(index: number) {
+    const nextIndex = findNextEmptyChannelIndex(channels, index);
+    if (nextIndex === null) return;
+
+    inputRefs.current[nextIndex]?.focus();
+  }
+
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -43,8 +54,12 @@ export function ChannelList({
             value={value}
             error={errors[index]}
             canRemove={channels.length > 1}
+            inputRef={(element) => {
+              inputRefs.current[index] = element;
+            }}
             onChange={(next) => onChange(index, next)}
             onRemove={() => onRemove(index)}
+            onEnter={() => focusNextEmptyChannel(index)}
           />
         ))}
       </div>
