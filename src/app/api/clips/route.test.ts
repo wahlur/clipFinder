@@ -183,12 +183,26 @@ describe("POST /api/clips", () => {
     );
   });
 
-  it("rejects a range longer than 90 days", async () => {
+  it("accepts a range longer than 90 days", async () => {
+    installLiveFetch();
+
     const response = await POST(
       makeRequest({
         ...VALID_BODY,
-        start: "2026-01-01T00:00:00.000Z",
-        end: "2026-04-03T00:00:00.000Z",
+        start: "2020-01-01T00:00:00.000Z",
+        end: "2026-01-01T00:00:00.000Z",
+      }),
+    );
+
+    expect(response.status).toBe(200);
+  });
+
+  it("rejects a reversed range", async () => {
+    const response = await POST(
+      makeRequest({
+        ...VALID_BODY,
+        start: "2026-04-03T00:00:00.000Z",
+        end: "2026-01-01T00:00:00.000Z",
       }),
     );
 
@@ -197,7 +211,7 @@ describe("POST /api/clips", () => {
       error: { code: string; message: string };
     };
     expect(body.error.code).toBe("invalid_range");
-    expect(body.error.message).toMatch(/90 days/i);
+    expect(body.error.message).toMatch(/end date must not be earlier/i);
   });
 
   it("returns a configuration error instead of mock data", async () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RangeValidationError, resolveDateRange } from "./range";
+import { resolveDateRange } from "./range";
 
 describe("resolveDateRange", () => {
   it("includes the whole final calendar day for date-only input", () => {
@@ -18,11 +18,12 @@ describe("resolveDateRange", () => {
     });
   });
 
-  it("allows a 90-day custom range but rejects anything longer", () => {
-    expect(() => resolveDateRange("2026-01-01", "2026-04-01")).not.toThrow();
-    expect(() => resolveDateRange("2026-01-01", "2026-04-02")).toThrow(
-      RangeValidationError,
-    );
+  it("accepts ranges longer than 90 days", () => {
+    expect(() => resolveDateRange("2026-01-01", "2026-04-02")).not.toThrow();
+    expect(resolveDateRange("2020-01-01", "2026-01-01")).toEqual({
+      startedAt: "2020-01-01T00:00:00.000Z",
+      endedAt: "2026-01-01T23:59:59.999Z",
+    });
   });
 
   it("rejects reversed and impossible dates", () => {

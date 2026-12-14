@@ -71,4 +71,42 @@ describe("Get Users", () => {
     expect(batchSizes).toEqual([100, 1]);
     expect(users.size).toBe(101);
   });
+
+  it("reuses resolved users across searches", async () => {
+    let userRequests = 0;
+
+    installFetch((url) => {
+      if (url.hostname === "id.twitch.tv") return tokenResponse();
+
+      userRequests += 1;
+      return jsonResponse({ data: [twitchUser("1", "alpha")] });
+    });
+
+    const first = await getUsersByLogin(["alpha"]);
+    const second = await getUsersByLogin(["alpha"]);
+
+    expect(userRequests).toBe(1);
+    expect(first.get("alpha")?.id).toBe("1");
+    expect(second.get("alpha")?.id).toBe("1");
+  });
+
+  it("only requests logins that are not cached", async () => {
+    const requestedBatches: string[][] = [];
+
+    installFetch((url) => {
+      if (url.hostname === "id.twitch.tv") return tokenResponse();
+
+      const batch = url.searchParams.getAll("login");
+      requestedBatches.push(batch);
+
+      return jsonResponse({
+        data: batch.map((login) => twitchUser(login === "alpha" ? "1" : "2", login)),
+      });
+    });
+
+    await getUsersByLogin(["alpha"]);
+    await getUsersByLogin(["alpha", "beta"]);
+
+    expect(requestedBatches).toEqual([["alpha"], ["beta"]]);
+  });
 });

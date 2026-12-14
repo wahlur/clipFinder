@@ -1,4 +1,3 @@
-import type { DatePreset } from "@/types/clip";
 import { fromDateInputValue } from "./dates";
 
 /** Twitch login names are 4-25 characters: letters, numbers and underscores. */
@@ -29,20 +28,13 @@ export function validateUsername(value: string): string | null {
   return null;
 }
 
-export function validateDateRange(
-  start: string,
-  end: string,
-  preset: DatePreset,
-): string | null {
+export function validateDateRange(start: string, end: string): string | null {
   if (!start || !end) return "Choose both a start date and an end date.";
   const startDate = fromDateInputValue(start);
   const endDate = fromDateInputValue(end);
   if (!startDate || !endDate) return "Enter valid dates.";
   if (endDate.getTime() < startDate.getTime()) {
     return "The end date must not be earlier than the start date.";
-  }
-  if (preset === "custom" && endDate.getTime() - startDate.getTime() > 90 * 24 * 60 * 60 * 1000) {
-    return "Custom ranges are limited to 90 days to keep searches fast.";
   }
   return null;
 }

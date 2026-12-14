@@ -39,7 +39,7 @@ const FEATURES = [
 const COVERAGE = [
   { label: "Channels", value: "Up to 9" },
   { label: "Source", value: "Twitch Helix" },
-  { label: "Window", value: "24h — 90 days" },
+  { label: "Window", value: "24h — any date" },
   { label: "Mode", value: "Live API" },
 ];
 

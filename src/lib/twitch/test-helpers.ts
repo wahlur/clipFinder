@@ -1,6 +1,7 @@
 import { vi } from "vitest";
 import type { TwitchClip } from "./clips";
 import type { TwitchUser } from "./users";
+import { resetUserCache } from "./users";
 import { resetTwitchTokenCache } from "./auth";
 import { resetRateLimitState } from "./client";
 
@@ -93,4 +94,5 @@ export function clearTwitchEnv(): void {
 export function resetTwitchTestState(): void {
   resetTwitchTokenCache();
   resetRateLimitState();
+  resetUserCache();
 }

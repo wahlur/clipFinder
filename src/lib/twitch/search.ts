@@ -8,7 +8,7 @@ import { normalizeTwitchClip } from "./normalize";
 import { getUsersByLogin, type TwitchUser } from "./users";
 
 /** Maximum number of channels fetched in parallel. */
-export const CHANNEL_CONCURRENCY = 3;
+export const CHANNEL_CONCURRENCY = 9;
 
 interface ChannelInput {
   input: string;

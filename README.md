@@ -28,14 +28,17 @@ Implemented:
 - **Live clip retrieval** through Helix Get Clips with `broadcaster_id`,
   `started_at`, `ended_at`, `first`, and `after`.
 - **Date presets**: last 24 hours, 7 days, 30 days, 90 days, and custom. Custom
-  ranges validate that the end date is not earlier than the start date and are
-  capped at 90 days. Outbound bounds are UTC ISO 8601; a date-only end bound
+  ranges can span any length and validate that the end date is not earlier than
+  the start date. Outbound bounds are UTC ISO 8601; a date-only end bound
   includes the whole final calendar day.
-- **Multi-channel combination** with at most three concurrent Twitch requests.
-  Successful channels are preserved when another channel is invalid or fails.
+- **Multi-channel combination** with all selected channels fetched in parallel
+  (up to nine). Successful channels are preserved when another channel is
+  invalid or fails.
 - **Per-broadcaster cursor pagination.** “Load more” first reveals loaded clips,
-  then requests each channel’s next page with its own cursor. New pages are
-  merged, deduplicated by clip ID, and never clear the current selection.
+  then requests each channel’s next page with its own cursor. Later pages use
+  the maximum Twitch page size of 100 clips per channel to reduce round trips.
+  New pages are merged, deduplicated by clip ID, and never clear the current
+  selection.
 - **Partial-failure reporting** that distinguishes successful, empty, invalid,
   failed, and still-paginating channels, with a retry path.
 - **Clip discovery UI** with loading skeletons, empty states, and clear
@@ -387,7 +390,7 @@ src/
       config.ts               Server-only environment and product limits
       errors.ts               Normalized, user-safe Twitch errors
       normalize.ts            Helix clip to Clip mapping
-      range.ts                UTC bound parsing and 90-day enforcement
+      range.ts                UTC bound parsing and validation
       search.ts               Resolution, concurrency, merge, partial failures
       users.ts                Helix Get Users batching
     mock/clips.ts             Legacy Phase 1 samples; never imported by the app

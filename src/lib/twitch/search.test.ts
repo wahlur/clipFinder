@@ -181,8 +181,18 @@ describe("searchTwitchClips", () => {
     expect(second.channels.map((channel) => channel.cursor)).toEqual([null, null]);
   });
 
-  it("limits multi-channel retrieval to three concurrent requests", async () => {
-    const logins = ["alpha", "bravo", "charlie", "delta", "echo"];
+  it("retrieves every channel in parallel", async () => {
+    const logins = [
+      "alpha",
+      "bravo",
+      "charlie",
+      "delta",
+      "echo",
+      "foxtrot",
+      "golf",
+      "hotel",
+      "india",
+    ];
     let active = 0;
     let maxActive = 0;
 
@@ -211,8 +221,8 @@ describe("searchTwitchClips", () => {
       parentHost: "localhost",
     });
 
-    expect(result.clips).toHaveLength(5);
-    expect(maxActive).toBe(3);
+    expect(result.clips).toHaveLength(9);
+    expect(maxActive).toBe(9);
   });
 
   it("rejects when every resolved channel fails", async () => {

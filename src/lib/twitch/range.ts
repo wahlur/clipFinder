@@ -1,12 +1,5 @@
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/**
- * Custom ranges are capped at 90 inclusive calendar days. The extra day of
- * tolerance below accounts for local-time ISO bounds and end-of-day padding.
- */
-export const MAX_RANGE_DAYS = 90;
-const MAX_RANGE_SPAN_MS = (MAX_RANGE_DAYS + 1) * DAY_MS;
-
 const DATE_ONLY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 const ISO_PATTERN =
   /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?(Z|[+-]\d{2}:\d{2})$/;
@@ -77,12 +70,6 @@ export function resolveDateRange(startInput: string, endInput: string): Resolved
 
   if (end.getTime() < start.getTime()) {
     throw new RangeValidationError("The end date must not be earlier than the start date.");
-  }
-
-  if (end.getTime() - start.getTime() >= MAX_RANGE_SPAN_MS) {
-    throw new RangeValidationError(
-      "Custom ranges are limited to 90 days to keep searches fast.",
-    );
   }
 
   return { startedAt: start.toISOString(), endedAt: end.toISOString() };

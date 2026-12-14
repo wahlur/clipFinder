@@ -47,6 +47,10 @@ import {
 
 const MAX_CHANNELS = 9;
 const PAGE_SIZE = 16;
+/** Twitch returns up to 100 clips per page; larger pages reduce round trips. */
+const LOAD_MORE_PAGE_SIZE = 100;
+/** Reveal loaded clips in UI-sized batches instead of rendering the whole page. */
+const LOAD_MORE_REVEAL_SIZE = 64;
 
 const DEFAULT_RANGE = getPresetRange("7d");
 
@@ -225,7 +229,7 @@ export function ClipExplorer() {
       }
     }
 
-    const nextDateError = validateDateRange(dateRange.start, dateRange.end, preset);
+    const nextDateError = validateDateRange(dateRange.start, dateRange.end);
     setChannelErrors(errors);
     setDateError(nextDateError);
 
@@ -308,7 +312,7 @@ export function ClipExplorer() {
         }
       }
     })();
-  }, [channels, dateRange, preset]);
+  }, [channels, dateRange]);
 
   const handleLoadMore = useCallback(() => {
     if (visibleCount < filteredClips.length) {
@@ -326,6 +330,7 @@ export function ClipExplorer() {
       start: activeSearch.start,
       end: activeSearch.end,
       cursors,
+      pageSize: LOAD_MORE_PAGE_SIZE,
     };
 
     loadMoreController.current?.abort();
@@ -342,7 +347,12 @@ export function ClipExplorer() {
         const updated = appendClipSession(session, response);
         setSession(updated);
         setVisibleCount(
-          (count) => count + Math.max(PAGE_SIZE, updated.lastPageAdded),
+          (count) =>
+            count +
+            Math.min(
+              Math.max(PAGE_SIZE, updated.lastPageAdded),
+              LOAD_MORE_REVEAL_SIZE,
+            ),
         );
 
         const failureNames = response.meta.failedChannels.map(
