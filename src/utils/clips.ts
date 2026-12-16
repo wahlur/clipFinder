@@ -5,7 +5,7 @@ import type { Clip, SortOption } from "@/types/clip";
  * Local-only clip management helpers.
  *
  * Everything in this module operates on already retrieved clips: sorting,
- * filtering, creator grouping, selection lookups, and channel summaries never
+ * filtering, channel grouping, selection lookups, and channel summaries never
  * perform network requests.
  */
 
@@ -136,49 +136,54 @@ export function filterAndSortClips(
   return sortClips(filterClipsByChannel(clips, activeChannelIds), sort);
 }
 
-/** Stable identity for a creator: Twitch ID first, normalized name second. */
-export function creatorGroupKey(clip: Clip): string {
-  const creatorId = clip.creatorId.trim();
-  if (creatorId) return `id:${creatorId}`;
+/** Stable identity for a channel: Twitch broadcaster ID first, normalized name second. */
+export function broadcasterGroupKey(clip: Clip): string {
+  const broadcasterId = clip.broadcasterId.trim();
+  if (broadcasterId) return `id:${broadcasterId}`;
 
-  const name = clip.creatorName.trim().toLowerCase();
+  const name = clip.broadcasterName.trim().toLowerCase();
   return name ? `name:${name}` : "name:unknown";
 }
 
-export interface CreatorGroup {
+export interface BroadcasterGroup {
   key: string;
-  creatorId: string | null;
-  creatorName: string;
+  broadcasterId: string | null;
+  broadcasterName: string;
   clips: Clip[];
 }
 
 /**
- * Groups clips by clip creator, never by broadcaster.
+ * Groups clips by the channel/streamer they belong to (the broadcaster).
  *
- * Clips with the same Twitch creator ID stay together even if the display name
- * changed. Clips without an ID fall back to a case-insensitive name key, so
- * identical display names and missing names group predictably.
+ * Clips with the same Twitch broadcaster ID stay together even if the display
+ * name changed. Clips without an ID fall back to a case-insensitive name key,
+ * so identical display names and missing names group predictably.
  */
-export function groupClipsByCreator(clips: readonly Clip[]): CreatorGroup[] {
-  const groups = new Map<string, CreatorGroup>();
+export function groupClipsByBroadcaster(
+  clips: readonly Clip[],
+): BroadcasterGroup[] {
+  const groups = new Map<string, BroadcasterGroup>();
 
   for (const clip of clips) {
-    const key = creatorGroupKey(clip);
-    const displayName = clip.creatorName.trim() || "Unknown creator";
+    const key = broadcasterGroupKey(clip);
+    const displayName = clip.broadcasterName.trim() || "Unknown channel";
     const existing = groups.get(key);
 
     if (!existing) {
       groups.set(key, {
         key,
-        creatorId: clip.creatorId.trim() || null,
-        creatorName: displayName,
+        broadcasterId: clip.broadcasterId.trim() || null,
+        broadcasterName: displayName,
         clips: [clip],
       });
       continue;
     }
 
-    if (existing.creatorName === "Unknown creator" && displayName !== "Unknown creator") {
-      existing.creatorName = displayName;
+    if (
+      existing.broadcasterName === "Unknown channel" &&
+      displayName !== "Unknown channel"
+    ) {
+      existing.broadcasterName = displayName;
     }
     existing.clips.push(clip);
   }

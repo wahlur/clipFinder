@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import type { ChannelSearchResult } from "@/types/api";
 import type { Clip } from "@/types/clip";
 import {
+  broadcasterGroupKey,
   collectSelectedClips,
-  creatorGroupKey,
   filterAndSortClips,
   filterClipsByChannel,
-  groupClipsByCreator,
+  groupClipsByBroadcaster,
   sortClips,
   summarizeChannels,
   toggleCollapsedGroup,
@@ -189,80 +189,100 @@ describe("channel filtering", () => {
   });
 });
 
-describe("creator grouping", () => {
-  it("groups by creator ID even when display names differ", () => {
+describe("channel grouping", () => {
+  it("groups by broadcaster ID even when display names differ", () => {
     const clips = [
-      makeClip({ id: "a", creatorId: "c-1", creatorName: "Creator One" }),
-      makeClip({ id: "b", creatorId: "c-1", creatorName: "Creator Renamed" }),
-      makeClip({ id: "c", creatorId: "c-2", creatorName: "Creator One" }),
+      makeClip({
+        id: "a",
+        broadcasterId: "b-1",
+        broadcasterName: "Channel One",
+      }),
+      makeClip({
+        id: "b",
+        broadcasterId: "b-1",
+        broadcasterName: "Channel Renamed",
+      }),
+      makeClip({
+        id: "c",
+        broadcasterId: "b-2",
+        broadcasterName: "Channel One",
+      }),
     ];
 
-    const groups = groupClipsByCreator(clips);
+    const groups = groupClipsByBroadcaster(clips);
 
     expect(groups).toHaveLength(2);
     expect(ids(groups[0].clips)).toEqual(["a", "b"]);
-    expect(groups[0].creatorName).toBe("Creator One");
-    expect(groups[1].creatorName).toBe("Creator One");
+    expect(groups[0].broadcasterName).toBe("Channel One");
+    expect(groups[1].broadcasterName).toBe("Channel One");
     expect(groups[1].key).not.toBe(groups[0].key);
   });
 
-  it("uses the clip creator, not the broadcaster", () => {
+  it("uses the broadcaster, not the clip creator", () => {
     const clips = [
       makeClip({ id: "a", broadcasterId: "b1", creatorId: "c-1" }),
       makeClip({ id: "b", broadcasterId: "b2", creatorId: "c-1" }),
       makeClip({ id: "c", broadcasterId: "b1", creatorId: "c-2" }),
     ];
 
-    const groups = groupClipsByCreator(clips);
+    const groups = groupClipsByBroadcaster(clips);
     expect(groups).toHaveLength(2);
-    expect(ids(groups[0].clips)).toEqual(["a", "b"]);
+    expect(ids(groups[0].clips)).toEqual(["a", "c"]);
   });
 
   it("falls back to case-insensitive names when IDs are missing", () => {
     const clips = [
-      makeClip({ id: "a", creatorId: "", creatorName: "Same Name" }),
-      makeClip({ id: "b", creatorId: "", creatorName: " same name " }),
-      makeClip({ id: "c", creatorId: "", creatorName: "" }),
-      makeClip({ id: "d", creatorId: "", creatorName: "   " }),
+      makeClip({ id: "a", broadcasterId: "", broadcasterName: "Same Name" }),
+      makeClip({ id: "b", broadcasterId: "", broadcasterName: " same name " }),
+      makeClip({ id: "c", broadcasterId: "", broadcasterName: "" }),
+      makeClip({ id: "d", broadcasterId: "", broadcasterName: "   " }),
     ];
 
-    const groups = groupClipsByCreator(clips);
+    const groups = groupClipsByBroadcaster(clips);
 
     expect(groups).toHaveLength(2);
     expect(ids(groups[0].clips)).toEqual(["a", "b"]);
-    expect(groups[0].creatorName).toBe("Same Name");
+    expect(groups[0].broadcasterName).toBe("Same Name");
     expect(ids(groups[1].clips)).toEqual(["c", "d"]);
-    expect(groups[1].creatorName).toBe("Unknown creator");
+    expect(groups[1].broadcasterName).toBe("Unknown channel");
     expect(groups[1].key).toBe("name:unknown");
   });
 
   it("exposes stable keys for collapse state across pages", () => {
-    const first = makeClip({ id: "a", creatorId: "c-1", creatorName: "One" });
-    const second = makeClip({ id: "b", creatorId: "c-1", creatorName: "One" });
+    const first = makeClip({
+      id: "a",
+      broadcasterId: "b-1",
+      broadcasterName: "One",
+    });
+    const second = makeClip({
+      id: "b",
+      broadcasterId: "b-1",
+      broadcasterName: "One",
+    });
 
-    expect(creatorGroupKey(first)).toBe(creatorGroupKey(second));
+    expect(broadcasterGroupKey(first)).toBe(broadcasterGroupKey(second));
   });
 
-  it("keeps each creator's clips together and counts them", () => {
+  it("keeps each channel's clips together and counts them", () => {
     const clips = [
-      makeClip({ id: "a", creatorId: "c-1" }),
-      makeClip({ id: "b", creatorId: "c-2" }),
-      makeClip({ id: "c", creatorId: "c-1" }),
+      makeClip({ id: "a", broadcasterId: "b-1" }),
+      makeClip({ id: "b", broadcasterId: "b-2" }),
+      makeClip({ id: "c", broadcasterId: "b-1" }),
     ];
 
-    const groups = groupClipsByCreator(clips);
+    const groups = groupClipsByBroadcaster(clips);
     expect(groups.map((group) => group.clips.length)).toEqual([2, 1]);
     expect(groups.flatMap((group) => ids(group.clips))).toEqual(["a", "c", "b"]);
   });
 
   it("toggles collapse state immutably", () => {
     const original = new Set<string>();
-    const collapsed = toggleCollapsedGroup(original, "id:c-1");
-    const restored = toggleCollapsedGroup(collapsed, "id:c-1");
+    const collapsed = toggleCollapsedGroup(original, "id:b-1");
+    const restored = toggleCollapsedGroup(collapsed, "id:b-1");
 
     expect(original.size).toBe(0);
-    expect(collapsed.has("id:c-1")).toBe(true);
-    expect(restored.has("id:c-1")).toBe(false);
+    expect(collapsed.has("id:b-1")).toBe(true);
+    expect(restored.has("id:b-1")).toBe(false);
   });
 });
 
@@ -271,7 +291,7 @@ describe("selection", () => {
     const selected = new Set(["mid-alpha", "old-gamma"]);
     const sorted = sortClips(FIXTURE, "oldest");
     const filtered = filterClipsByChannel(sorted, ["b1"]);
-    const grouped = groupClipsByCreator(sorted).flatMap((group) => group.clips);
+    const grouped = groupClipsByBroadcaster(sorted).flatMap((group) => group.clips);
     const paged = [...sorted, makeClip({ id: "page-two" })];
 
     expect(ids(collectSelectedClips(sorted, selected))).toEqual([
@@ -392,7 +412,7 @@ describe("large result sets", () => {
       const startedAt = performance.now();
       const sorted = sortClips(clips, "most-viewed");
       const filtered = filterAndSortClips(clips, active.slice(0, 4), "creator-asc");
-      const groups = groupClipsByCreator(sorted);
+      const groups = groupClipsByBroadcaster(sorted);
       const elapsed = performance.now() - startedAt;
 
       expect(sorted).toHaveLength(size);

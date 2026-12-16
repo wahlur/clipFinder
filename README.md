@@ -46,16 +46,16 @@ Implemented:
 - **Grid**: thumbnail-only cards (no hover previews, autoplay, or video players
   inside the grid), responsive from 1 column on phones to 4 on wide desktops.
 - **Toolbar**: all eight sorts (newest/oldest, most/least viewed, channel
-  A–Z/Z–A, clip creator A–Z/Z–A), optional grouping by clip creator, and
+  A–Z/Z–A, clip creator A–Z/Z–A), optional grouping by channel, and
   per-channel filters. Sorting, grouping, and filtering operate on loaded clips
   only and never refetch from Twitch.
 - **Stable ordering**: sorts use parsed timestamps and numeric view counts, fall
   back consistently for missing values, and keep a deterministic order. Channel
   and creator names compare case-insensitively with numeric-aware collation.
-- **Creator grouping** keyed on the clip creator (not the broadcaster), using
-  the Twitch creator ID where available and a normalized name fallback
-  otherwise. Groups show their own clip counts, collapse and expand individually
-  with `aria-expanded`, and preserve the active sort, filters, and selection.
+- **Channel grouping** keyed on the broadcaster (the streamer), using the Twitch
+  broadcaster ID where available and a normalized name fallback otherwise.
+  Groups show their own clip counts, collapse and expand individually with
+  `aria-expanded`, and preserve the active sort, filters, and selection.
 - **Channel filters** that list every resolved channel with a per-channel loaded
   count, a “more pages” marker, and an explicit empty/not-found state. Toggle All,
   None, or any combination. Empty or failed channels stay visible and explain
@@ -425,7 +425,7 @@ The suite covers:
   case-insensitive name ordering;
 - channel filtering by broadcaster ID, including empty, failed, and invalid
   channels, plus per-channel summaries;
-- creator grouping by Twitch ID, name fallback, and collapse state, and
+- channel grouping by broadcaster ID, name fallback, and collapse state, and
   selection persistence across sort/filter/group operations;
 - a loose performance ceiling for sorting, filtering, and grouping 100–2,000
   clips;
@@ -614,7 +614,7 @@ attacker-controlled host.
   `#F4F4F5` background.
 - Selection is independent of sorting, filtering, and pagination, so the export
   bar count stays stable while the visible result set changes. Group collapse is
-  keyed by the stable creator group key, so it also survives sort and filter
+  keyed by the stable channel group key, so it also survives sort and filter
   changes.
 - Filters identify channels by broadcaster ID, not display name, so channels
   whose names differ only by case cannot be confused. Failed and invalid
@@ -634,7 +634,7 @@ attacker-controlled host.
 2. **Phase 2 — Live Twitch search.** Complete: app-token auth, channel
    resolution, per-channel clip retrieval, cursor pagination, deduplication,
    partial-failure reporting, and validated server route.
-3. **Phase 3 — Clip management.** Complete: all eight sorts, creator grouping
+3. **Phase 3 — Clip management.** Complete: all eight sorts, channel grouping
    with collapse, per-channel filtering and counts, stable ID-based selection,
    independent cursors, atomic search sessions, and honest completeness
    reporting.

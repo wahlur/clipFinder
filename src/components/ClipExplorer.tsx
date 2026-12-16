@@ -88,7 +88,7 @@ export function ClipExplorer() {
   const [paginationNotice, setPaginationNotice] = useState<string | null>(null);
 
   const [sort, setSort] = useState<SortOption>("newest");
-  const [groupByCreator, setGroupByCreator] = useState(false);
+  const [groupByChannel, setGroupByChannel] = useState(false);
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(
     () => new Set(),
   );
@@ -270,7 +270,7 @@ export function ClipExplorer() {
     setCollapsedGroups(new Set());
     setVisibleCount(PAGE_SIZE);
     setSort("newest");
-    setGroupByCreator(false);
+    setGroupByChannel(false);
 
     searchController.current?.abort();
     loadMoreController.current?.abort();
@@ -656,7 +656,7 @@ export function ClipExplorer() {
                     </li>
                   ) : null}
                   <li>Sort: {SORT_LABELS[sort]}</li>
-                  {groupByCreator ? <li>Grouped by creator</li> : null}
+                  {groupByChannel ? <li>Grouped by channel</li> : null}
                 </ul>
               ) : null}
 
@@ -695,9 +695,9 @@ export function ClipExplorer() {
 
             <ClipSort
               sort={sort}
-              groupByCreator={groupByCreator}
+              groupByChannel={groupByChannel}
               onSortChange={setSort}
-              onToggleGroup={() => setGroupByCreator((value) => !value)}
+              onToggleGroup={() => setGroupByChannel((value) => !value)}
             />
           </div>
 
@@ -764,7 +764,7 @@ export function ClipExplorer() {
             {searching ? (
               <ClipGrid
                 clips={[]}
-                groupByCreator={false}
+                groupByChannel={false}
                 collapsedGroups={collapsedGroups}
                 selectedIds={selectedIds}
                 loading
@@ -864,7 +864,7 @@ export function ClipExplorer() {
             ) : (
               <ClipGrid
                 clips={visibleClips}
-                groupByCreator={groupByCreator}
+                groupByChannel={groupByChannel}
                 collapsedGroups={collapsedGroups}
                 selectedIds={selectedIds}
                 loading={false}
@@ -894,7 +894,14 @@ export function ClipExplorer() {
         />
       ) : null}
 
-      {playerClip ? <ClipPlayer clip={playerClip} onClose={handleClosePlayer} /> : null}
+      {playerClip ? (
+        <ClipPlayer
+          clip={playerClip}
+          selected={selectedIds.has(playerClip.id)}
+          onClose={handleClosePlayer}
+          onToggleSelected={() => handleToggleClip(playerClip.id)}
+        />
+      ) : null}
     </div>
   );
 }

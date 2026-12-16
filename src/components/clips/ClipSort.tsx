@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpDown, ChevronDown, UsersRound } from "lucide-react";
+import { ArrowUpDown, ChevronDown, Tv } from "lucide-react";
 import type { SortOption } from "@/types/clip";
 import { SORT_LABELS } from "@/utils/clips";
 
@@ -17,14 +17,14 @@ const SORT_ORDER: SortOption[] = [
 
 interface ClipSortProps {
   sort: SortOption;
-  groupByCreator: boolean;
+  groupByChannel: boolean;
   onSortChange: (sort: SortOption) => void;
   onToggleGroup: () => void;
 }
 
 export function ClipSort({
   sort,
-  groupByCreator,
+  groupByChannel,
   onSortChange,
   onToggleGroup,
 }: ClipSortProps) {
@@ -58,12 +58,12 @@ export function ClipSort({
 
       <button
         type="button"
-        aria-pressed={groupByCreator}
+        aria-pressed={groupByChannel}
         onClick={onToggleGroup}
         className="cf-chip h-9 px-3 text-xs"
       >
-        <UsersRound className="size-3.5" aria-hidden="true" />
-        Group by creator
+        <Tv className="size-3.5" aria-hidden="true" />
+        Group by channel
       </button>
     </div>
   );

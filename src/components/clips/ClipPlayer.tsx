@@ -1,17 +1,24 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ExternalLink, Play, X } from "lucide-react";
+import { Check, ExternalLink, Play, Plus, X } from "lucide-react";
 import type { Clip } from "@/types/clip";
 import { formatDuration, formatViews } from "@/utils/dates";
 import { LocalDate } from "@/components/ui/LocalDate";
 
 interface ClipPlayerProps {
   clip: Clip;
+  selected: boolean;
   onClose: () => void;
+  onToggleSelected: () => void;
 }
 
-export function ClipPlayer({ clip, onClose }: ClipPlayerProps) {
+export function ClipPlayer({
+  clip,
+  selected,
+  onClose,
+  onToggleSelected,
+}: ClipPlayerProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const isDemo = clip.id.startsWith("demo-");
 
@@ -150,11 +157,25 @@ export function ClipPlayer({ clip, onClose }: ClipPlayerProps) {
 
           <div className="mt-4 flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs leading-5 text-muted">
-              Select this clip to copy its standard Twitch URL from the toolbar,
-              or open it on Twitch.
+              {selected
+                ? "This clip is selected. Close the viewer to copy it with the rest of your selection."
+                : "Select this clip to include it when you copy selected URLs, or open it on Twitch."}
             </p>
 
             <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={onToggleSelected}
+                aria-pressed={selected}
+                className="cf-btn cf-btn-primary h-9 px-3 text-xs"
+              >
+                {selected ? (
+                  <Check className="size-3.5" aria-hidden="true" />
+                ) : (
+                  <Plus className="size-3.5" aria-hidden="true" />
+                )}
+                {selected ? "Selected" : "Select clip"}
+              </button>
               {isDemo ? (
                 <span
                   className="inline-flex h-9 items-center gap-1.5 border border-border bg-surface px-3 text-[11px] font-medium uppercase tracking-[0.08em] text-muted"
@@ -177,7 +198,7 @@ export function ClipPlayer({ clip, onClose }: ClipPlayerProps) {
               <button
                 type="button"
                 onClick={onClose}
-                className="cf-btn cf-btn-primary h-9 px-3 text-xs"
+                className="cf-btn cf-btn-secondary h-9 px-3 text-xs"
               >
                 Close
               </button>

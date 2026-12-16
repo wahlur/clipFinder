@@ -1,9 +1,9 @@
 "use client";
 
 import { memo, useMemo } from "react";
-import { ChevronDown, Loader2, Scissors } from "lucide-react";
+import { ChevronDown, Loader2, Tv } from "lucide-react";
 import type { Clip } from "@/types/clip";
-import { groupClipsByCreator } from "@/utils/clips";
+import { groupClipsByBroadcaster } from "@/utils/clips";
 import { ClipCard } from "./ClipCard";
 import { ClipGridSkeleton } from "./ClipSkeleton";
 
@@ -12,7 +12,7 @@ const GRID_CLASS =
 
 interface ClipGridProps {
   clips: Clip[];
-  groupByCreator: boolean;
+  groupByChannel: boolean;
   collapsedGroups: ReadonlySet<string>;
   selectedIds: ReadonlySet<string>;
   loading: boolean;
@@ -28,7 +28,7 @@ interface ClipGridProps {
 
 function ClipGridComponent({
   clips,
-  groupByCreator,
+  groupByChannel,
   collapsedGroups,
   selectedIds,
   loading,
@@ -45,10 +45,10 @@ function ClipGridComponent({
   // not on every selection or parent render.
   const groups = useMemo(
     () =>
-      groupByCreator && !loading && clips.length > 0
-        ? groupClipsByCreator(clips)
+      groupByChannel && !loading && clips.length > 0
+        ? groupClipsByBroadcaster(clips)
         : [],
-    [clips, groupByCreator, loading],
+    [clips, groupByChannel, loading],
   );
 
   if (loading) {
@@ -73,14 +73,17 @@ function ClipGridComponent({
 
   return (
     <div>
-      {groupByCreator ? (
+      {groupByChannel ? (
         <div className="space-y-8">
           {groups.map((group, index) => {
             const collapsed = collapsedGroups.has(group.key);
-            const panelId = `creator-panel-${index}`;
+            const panelId = `channel-panel-${index}`;
 
             return (
-              <section key={group.key} aria-label={`Clips by ${group.creatorName}`}>
+              <section
+                key={group.key}
+                aria-label={`Clips from ${group.broadcasterName}`}
+              >
                 <h3 className="mb-3 flex flex-wrap items-center gap-2.5 border-b border-border pb-2.5">
                   <button
                     type="button"
@@ -90,7 +93,7 @@ function ClipGridComponent({
                     className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
                   >
                     <span className="sr-only">
-                      {collapsed ? "Expand" : "Collapse"} clips by this creator.
+                      {collapsed ? "Expand" : "Collapse"} clips from this channel.
                     </span>
                     <ChevronDown
                       className={`size-4 shrink-0 text-muted transition-transform duration-150 ${
@@ -99,14 +102,14 @@ function ClipGridComponent({
                       aria-hidden="true"
                     />
                     <span className="flex size-6 shrink-0 items-center justify-center border border-border bg-surface text-foreground">
-                      <Scissors className="size-3" aria-hidden="true" />
+                      <Tv className="size-3" aria-hidden="true" />
                     </span>
                     <span className="min-w-0 truncate text-[13px] font-semibold text-foreground">
-                      {group.creatorName}
+                      {group.broadcasterName}
                     </span>
                     <span
                       className="shrink-0 border border-border bg-surface px-1.5 py-0.5 text-[10px] font-normal text-muted tabular-nums"
-                      title="Currently visible clips by this creator"
+                      title="Currently visible clips from this channel"
                     >
                       {group.clips.length} shown
                     </span>
