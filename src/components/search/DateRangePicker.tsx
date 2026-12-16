@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, CalendarDays, Globe2 } from "lucide-react";
+import { AlertCircle, Globe2 } from "lucide-react";
 import type { DatePreset } from "@/types/clip";
 
 interface DateRangePickerProps {
@@ -30,9 +30,13 @@ export function DateRangePicker({
 }: DateRangePickerProps) {
   return (
     <div>
-      <div className="mb-3 flex items-center gap-2">
-        <CalendarDays className="size-3.5 text-foreground" aria-hidden="true" />
-        <h2 className="cf-label text-foreground">Date range</h2>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h2 className="cf-label flex items-center gap-2 text-foreground">
+          <span className="text-accent">02</span> / Date range
+        </h2>
+        <span className="border border-border bg-background px-2 py-1 font-mono text-[9px] font-medium uppercase tracking-[0.12em] text-muted">
+          No limit
+        </span>
       </div>
 
       <div
@@ -48,7 +52,7 @@ export function DateRangePicker({
               type="button"
               aria-pressed={active}
               onClick={() => onPresetChange(option.id)}
-              className="cf-chip h-8 px-2.5 text-xs"
+              className="cf-chip h-8 px-2.5"
             >
               {option.label}
             </button>
@@ -56,11 +60,11 @@ export function DateRangePicker({
         })}
       </div>
 
-      <div className="mt-3 grid grid-cols-2 gap-3">
+      <div className="mt-4 grid grid-cols-2 gap-3">
         <div>
           <label
             htmlFor="date-start"
-            className="mb-1.5 block text-[10px] font-medium uppercase tracking-[0.1em] text-muted"
+            className="mb-1.5 block font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-muted"
           >
             Start
           </label>
@@ -70,13 +74,13 @@ export function DateRangePicker({
             value={start}
             max={end || undefined}
             onChange={(event) => onChange("start", event.target.value)}
-            className="cf-input h-10 px-2.5 text-sm"
+            className="cf-input h-11 px-2.5 text-xs"
           />
         </div>
         <div>
           <label
             htmlFor="date-end"
-            className="mb-1.5 block text-[10px] font-medium uppercase tracking-[0.1em] text-muted"
+            className="mb-1.5 block font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-muted"
           >
             End
           </label>
@@ -86,20 +90,20 @@ export function DateRangePicker({
             value={end}
             min={start || undefined}
             onChange={(event) => onChange("end", event.target.value)}
-            className="cf-input h-10 px-2.5 text-sm"
+            className="cf-input h-11 px-2.5 text-xs"
           />
         </div>
       </div>
 
-      <div className="mt-2 min-h-[18px] text-xs">
+      <div className="mt-3 min-h-[18px] text-[11px]">
         {error ? (
-          <p className="flex items-center gap-1.5 font-medium text-foreground" role="alert">
+          <p className="flex items-center gap-1.5 font-medium text-danger" role="alert">
             <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
             {error}
           </p>
         ) : (
           <p className="flex items-center gap-1.5 text-muted">
-            <Globe2 className="size-3.5 shrink-0" aria-hidden="true" />
+            <Globe2 className="size-3.5 shrink-0 text-accent" aria-hidden="true" />
             Shown in your local timezone; Twitch queries use UTC.
           </p>
         )}

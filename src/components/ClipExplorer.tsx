@@ -6,7 +6,6 @@ import {
   FilterX,
   Info,
   Loader2,
-  Search,
   SearchX,
   Sparkles,
 } from "lucide-react";
@@ -519,8 +518,8 @@ export function ClipExplorer() {
       : null;
 
   return (
-    <div id="top" className={clips.length > 0 ? "pb-44 sm:pb-36" : ""}>
-      <div id="search" className="scroll-mt-16 border-b border-border bg-surface">
+    <div id="top" className={`relative ${clips.length > 0 ? "pb-48 sm:pb-36" : ""}`}>
+      <div id="search" className="relative scroll-mt-16 border-b border-foreground">
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           <SearchPanel
             channels={channels}
@@ -545,16 +544,15 @@ export function ClipExplorer() {
         <section
           id="results"
           ref={resultsRef}
-          className="scroll-mt-20 py-10 sm:py-12"
+          className="scroll-mt-20 py-10 sm:py-14"
           aria-labelledby="results-heading"
         >
           {searchMeta.failedChannels.length > 0 && !searching ? (
-            <div className="mb-5 flex flex-col gap-3 border border-foreground bg-surface p-3.5 sm:flex-row sm:items-start sm:justify-between">
+            <div className="mb-6 flex flex-col gap-3 border border-foreground border-l-4 border-l-accent-fill bg-surface p-4 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex items-start gap-2.5">
-                <AlertTriangle
-                  className="mt-0.5 size-4 shrink-0 text-foreground"
-                  aria-hidden="true"
-                />
+                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center border border-border-strong bg-background text-warning">
+                  <AlertTriangle className="size-4" aria-hidden="true" />
+                </span>
                 <div>
                   <p className="text-sm font-medium text-foreground">
                     Some channels could not be searched
@@ -572,45 +570,49 @@ export function ClipExplorer() {
               <button
                 type="button"
                 onClick={handleSearch}
-                className="cf-btn cf-btn-secondary h-8 shrink-0 self-start px-2.5 text-xs"
+                className="cf-btn cf-btn-secondary h-8 shrink-0 self-start px-3 text-xs"
               >
                 Retry failed channels
               </button>
             </div>
           ) : null}
 
-          <div className="flex flex-col gap-5 border-b border-border pb-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex flex-col gap-6 border-b border-foreground pb-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="min-w-0">
-              <p className="cf-label flex items-center gap-2.5">
-                <span className="size-1.5 bg-foreground" aria-hidden="true" />
-                02 / Results
+              <p className="cf-label flex items-center gap-2 text-accent">
+                <span className="size-1.5 bg-accent-fill" aria-hidden="true" />
+                [ 02 — Results ]
               </p>
 
-              <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
                 <h2
                   id="results-heading"
-                  className="flex items-center gap-2 text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-3xl"
+                  className="flex items-center gap-3 font-display text-5xl uppercase leading-none tracking-[0.01em] text-foreground sm:text-6xl lg:text-7xl"
                 >
                   {searching ? (
                     <>
-                      <Loader2 className="size-5 animate-spin" aria-hidden="true" />
+                      <Loader2 className="size-6 animate-spin text-accent" aria-hidden="true" />
                       Searching clips…
                     </>
                   ) : hasSearched ? (
-                    searchFailed ? "Search failed" : resultCountLabel
+                    searchFailed ? (
+                      "Search failed"
+                    ) : (
+                      resultCountLabel
+                    )
                   ) : (
                     "Ready to search"
                   )}
                 </h2>
                 {!searching && hasSearched && !searchFailed ? (
-                  <span className="text-xs text-muted">
+                  <span className="border border-border bg-surface px-2.5 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-muted">
                     from {activeChannelCount} channel
                     {activeChannelCount === 1 ? "" : "s"}
                   </span>
                 ) : null}
               </div>
 
-              <p className="mt-1.5 text-xs text-muted">
+              <p className="mt-3 max-w-2xl font-mono text-[10px] uppercase leading-5 tracking-[0.04em] text-muted">
                 {searching
                   ? "Resolving channels and combining results. Failed channels will not hide successful ones."
                   : !hasSearched
@@ -623,16 +625,16 @@ export function ClipExplorer() {
               {hasSearched && !searching && !searchFailed ? (
                 <ul
                   aria-label="Search summary"
-                  className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] font-medium uppercase tracking-[0.1em] text-muted"
+                  className="mt-4 flex flex-wrap gap-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-muted"
                 >
-                  <li>
+                  <li className="border border-border bg-surface px-3 py-2">
                     <span className="text-foreground tabular-nums">
                       {channelsWithClips}
                     </span>{" "}
                     with clips
                   </li>
                   {emptyChannelCount > 0 ? (
-                    <li>
+                    <li className="border border-border bg-surface px-3 py-2">
                       <span className="text-foreground tabular-nums">
                         {emptyChannelCount}
                       </span>{" "}
@@ -640,7 +642,7 @@ export function ClipExplorer() {
                     </li>
                   ) : null}
                   {unavailableChannelCount > 0 ? (
-                    <li>
+                    <li className="border border-border bg-surface px-3 py-2">
                       <span className="text-foreground tabular-nums">
                         {unavailableChannelCount}
                       </span>{" "}
@@ -648,46 +650,50 @@ export function ClipExplorer() {
                     </li>
                   ) : null}
                   {channelsWithMore > 0 ? (
-                    <li>
+                    <li className="border border-border bg-surface px-3 py-2">
                       <span className="text-foreground tabular-nums">
                         {channelsWithMore}
                       </span>{" "}
                       with more pages
                     </li>
                   ) : null}
-                  <li>Sort: {SORT_LABELS[sort]}</li>
-                  {groupByChannel ? <li>Grouped by channel</li> : null}
+                  <li className="border border-border bg-surface px-3 py-2">
+                    Sort: {SORT_LABELS[sort]}
+                  </li>
+                  {groupByChannel ? (
+                    <li className="border border-border bg-surface px-3 py-2">Grouped by channel</li>
+                  ) : null}
                 </ul>
               ) : null}
 
-              <div className="mt-3 flex flex-wrap items-center gap-2">
+              <div className="mt-4 flex flex-wrap items-center gap-2">
                 {hasSearched && !searchMeta.isDemo && !searchFailed ? (
-                  <span className="inline-flex items-center gap-1.5 border border-border bg-surface px-2 py-1 text-[10px] font-medium uppercase tracking-[0.1em] text-muted">
-                    <span className="size-1.5 bg-foreground" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-2 border border-border-strong bg-surface px-2.5 py-1 font-mono text-[9px] font-medium uppercase tracking-[0.12em] text-muted">
+                    <span className="cf-live-dot" aria-hidden="true" />
                     Live Twitch data
                   </span>
                 ) : null}
                 {remoteHasMore ? (
-                  <span className="inline-flex items-center gap-1.5 border border-foreground bg-surface px-2 py-1 text-[10px] font-medium uppercase tracking-[0.1em] text-foreground">
+                  <span className="inline-flex items-center gap-2 border border-foreground bg-accent-soft px-2.5 py-1 font-mono text-[9px] font-medium uppercase tracking-[0.12em] text-foreground">
                     More clips available
                   </span>
                 ) : hasSearched && !searching && clips.length > 0 ? (
-                  <span className="inline-flex items-center gap-1.5 border border-border bg-surface px-2 py-1 text-[10px] font-medium uppercase tracking-[0.1em] text-muted">
+                  <span className="inline-flex items-center gap-2 border border-border bg-surface px-2.5 py-1 font-mono text-[9px] font-medium uppercase tracking-[0.12em] text-muted">
                     No further pages
                   </span>
                 ) : null}
               </div>
 
               {!searching && searchMeta.note ? (
-                <p className="mt-3 flex max-w-2xl items-start gap-2 border-l-2 border-foreground pl-2.5 text-[11px] leading-5 text-muted">
-                  <Info className="mt-0.5 size-3.5 shrink-0 text-foreground" aria-hidden="true" />
+                <p className="mt-4 flex max-w-2xl items-start gap-2 border-l-2 border-accent-fill pl-3 text-[11px] leading-5 text-muted">
+                  <Info className="mt-0.5 size-3.5 shrink-0 text-accent" aria-hidden="true" />
                   {searchMeta.note}
                 </p>
               ) : null}
 
               {completenessNote ? (
-                <p className="mt-2 flex max-w-2xl items-start gap-2 text-[11px] leading-5 text-muted">
-                  <Info className="mt-0.5 size-3.5 shrink-0 text-foreground" aria-hidden="true" />
+                <p className="mt-2 flex max-w-2xl items-start gap-2 border-l-2 border-border-strong pl-3 text-[11px] leading-5 text-muted">
+                  <Info className="mt-0.5 size-3.5 shrink-0 text-muted" aria-hidden="true" />
                   {completenessNote}
                 </p>
               ) : null}
@@ -702,7 +708,7 @@ export function ClipExplorer() {
           </div>
 
           {clips.length > 0 ? (
-            <div className="mt-5 border border-border bg-surface p-4 sm:p-5">
+            <div className="mt-6 border border-foreground bg-surface p-4 sm:p-5">
               <ClipFilters
                 channels={channelSummaries}
                 activeChannelIds={activeChannelIds}
@@ -719,11 +725,11 @@ export function ClipExplorer() {
             </div>
           ) : null}
 
-          <div className="mt-3 border border-border bg-surface-2 px-3.5 py-3">
-            <p className="flex items-start gap-2 text-[11px] leading-5 text-muted">
-              <Info className="mt-0.5 size-3.5 shrink-0 text-foreground" aria-hidden="true" />
+          <div className="mt-4 border border-border bg-surface px-4 py-3">
+            <p className="flex items-start gap-2.5 text-[11px] leading-5 text-muted">
+              <Info className="mt-0.5 size-3.5 shrink-0 text-accent" aria-hidden="true" />
               <span>
-                <span className="font-semibold uppercase tracking-[0.08em] text-foreground">
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-foreground">
                   Live Twitch data:
                 </span>{" "}
                 Channels resolve through Twitch and clip pages come from the official Helix
@@ -737,10 +743,10 @@ export function ClipExplorer() {
           {paginationNotice ? (
             <div
               role="status"
-              className="mt-4 flex items-start gap-2.5 border border-border bg-surface p-3 text-xs leading-5 text-muted"
+              className="mt-4 flex items-start gap-2.5 border border-border bg-surface p-3.5 text-xs leading-5 text-muted"
             >
               <Info
-                className="mt-0.5 size-4 shrink-0 text-foreground"
+                className="mt-0.5 size-4 shrink-0 text-accent"
                 aria-hidden="true"
               />
               <span>{paginationNotice}</span>
@@ -750,17 +756,17 @@ export function ClipExplorer() {
           {paginationError ? (
             <div
               role="status"
-              className="mt-4 flex items-start gap-2.5 border border-border bg-surface p-3 text-xs leading-5 text-muted"
+              className="mt-4 flex items-start gap-2.5 border border-danger bg-surface p-3.5 text-xs leading-5 text-muted"
             >
               <AlertTriangle
-                className="mt-0.5 size-4 shrink-0 text-foreground"
+                className="mt-0.5 size-4 shrink-0 text-danger"
                 aria-hidden="true"
               />
               <span>{paginationError}</span>
             </div>
           ) : null}
 
-          <div className="mt-5">
+          <div className="mt-6">
             {searching ? (
               <ClipGrid
                 clips={[]}
@@ -778,34 +784,48 @@ export function ClipExplorer() {
                 onLoadMore={handleLoadMore}
               />
             ) : !hasSearched ? (
-              <div className="border border-border bg-surface px-6 py-14 text-center">
-                <span className="mx-auto flex size-10 items-center justify-center border border-border bg-surface-2 text-muted">
-                  <Search className="size-4" aria-hidden="true" />
+              <div className="relative overflow-hidden border border-foreground bg-surface px-6 py-12 sm:px-10 sm:py-14">
+                <span
+                  aria-hidden="true"
+                  className="cf-hatch pointer-events-none absolute -right-2 -top-8 flex h-56 w-56 select-none items-end justify-center font-display text-[9rem] leading-none text-border sm:text-[12rem]"
+                >
+                  00
                 </span>
-                <h3 className="mt-4 text-base font-semibold text-foreground">
+                <p className="cf-label relative flex items-center gap-2 text-accent">
+                  <span className="size-1.5 bg-accent-fill" aria-hidden="true" />
+                  [ Standby ]
+                </p>
+                <h3 className="relative mt-4 max-w-xl font-display text-4xl uppercase leading-[0.9] tracking-[0.01em] text-foreground sm:text-5xl">
                   Search live Twitch clips
                 </h3>
-                <p className="mx-auto mt-2 max-w-md text-xs leading-5 text-muted">
+                <p className="relative mt-4 max-w-md text-xs leading-5 text-muted">
                   Add up to nine channels, choose a date range, and run a search. Results
                   are fetched from Twitch by the server using app-only credentials.
                 </p>
                 <a
                   href="#search"
-                  className="cf-btn cf-btn-primary mt-5 h-9 px-3 text-xs"
+                  className="cf-btn cf-btn-primary relative mt-6 h-10 px-5 text-xs"
                 >
                   <Sparkles className="size-3.5" aria-hidden="true" />
                   Choose channels
                 </a>
               </div>
             ) : searchFailed ? (
-              <div className="border border-border bg-surface px-6 py-14 text-center">
-                <span className="mx-auto flex size-10 items-center justify-center border border-border bg-surface-2 text-muted">
-                  <AlertTriangle className="size-4" aria-hidden="true" />
+              <div className="relative overflow-hidden border border-foreground bg-surface px-6 py-12 sm:px-10 sm:py-14">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-2 top-2 select-none font-display text-[9rem] leading-none text-danger/15 sm:text-[12rem]"
+                >
+                  !
                 </span>
-                <h3 className="mt-4 text-base font-semibold text-foreground">
+                <p className="cf-label relative flex items-center gap-2 text-danger">
+                  <span className="size-1.5 bg-danger" aria-hidden="true" />
+                  [ Error ]
+                </p>
+                <h3 className="relative mt-4 max-w-xl font-display text-4xl uppercase leading-[0.9] tracking-[0.01em] text-foreground sm:text-5xl">
                   The search did not complete
                 </h3>
-                <p className="mx-auto mt-2 max-w-md text-xs leading-5 text-muted">
+                <p className="relative mt-4 max-w-md text-xs leading-5 text-muted">
                   No results were loaded. Review the message above, adjust the channels
                   or dates, and run the search again. Results from an earlier search are
                   never mixed into this one.
@@ -813,51 +833,67 @@ export function ClipExplorer() {
                 <button
                   type="button"
                   onClick={handleSearch}
-                  className="cf-btn cf-btn-secondary mt-5 h-9 px-3 text-xs"
+                  className="cf-btn cf-btn-secondary relative mt-6 h-10 px-5 text-xs"
                 >
+                  <AlertTriangle className="size-3.5 text-danger" aria-hidden="true" />
                   Try the search again
                 </button>
               </div>
             ) : clips.length === 0 ? (
-              <div className="border border-border bg-surface px-6 py-14 text-center">
-                <span className="mx-auto flex size-10 items-center justify-center border border-border bg-surface-2 text-muted">
-                  <SearchX className="size-4" aria-hidden="true" />
+              <div className="relative overflow-hidden border border-foreground bg-surface px-6 py-12 sm:px-10 sm:py-14">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-2 top-2 select-none font-display text-[9rem] leading-none text-border sm:text-[12rem]"
+                >
+                  0
                 </span>
-                <h3 className="mt-4 text-base font-semibold text-foreground">
+                <p className="cf-label relative flex items-center gap-2 text-accent">
+                  <span className="size-1.5 bg-accent-fill" aria-hidden="true" />
+                  [ Empty range ]
+                </p>
+                <h3 className="relative mt-4 max-w-xl font-display text-4xl uppercase leading-[0.9] tracking-[0.01em] text-foreground sm:text-5xl">
                   No clips found in this range
                 </h3>
-                <p className="mx-auto mt-2 max-w-md text-xs leading-5 text-muted">
+                <p className="relative mt-4 max-w-md text-xs leading-5 text-muted">
                   Try a wider date range, add more channels, or check that the channel
                   names are spelled correctly. Twitch can also cap how far back clip
                   pagination reaches.
                 </p>
                 <a
                   href="#search"
-                  className="cf-btn cf-btn-secondary mt-5 h-9 px-3 text-xs"
+                  className="cf-btn cf-btn-secondary relative mt-6 h-10 px-5 text-xs"
                 >
-                  <Sparkles className="size-3.5" aria-hidden="true" />
+                  <SearchX className="size-3.5 text-accent" aria-hidden="true" />
                   Adjust your search
                 </a>
               </div>
             ) : filteredClips.length === 0 ? (
-              <div className="border border-border bg-surface px-6 py-14 text-center">
-                <span className="mx-auto flex size-10 items-center justify-center border border-border bg-surface-2 text-muted">
-                  <FilterX className="size-4" aria-hidden="true" />
+              <div className="relative overflow-hidden border border-foreground bg-surface px-6 py-12 sm:px-10 sm:py-14">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-2 top-0 select-none font-display text-[9rem] leading-none text-border sm:text-[12rem]"
+                >
+                  —
                 </span>
-                <h3 className="mt-4 text-base font-semibold text-foreground">
+                <p className="cf-label relative flex items-center gap-2 text-accent">
+                  <span className="size-1.5 bg-accent-fill" aria-hidden="true" />
+                  [ Filtered out ]
+                </p>
+                <h3 className="relative mt-4 max-w-xl font-display text-4xl uppercase leading-[0.9] tracking-[0.01em] text-foreground sm:text-5xl">
                   {activeChannelCount === 0
                     ? "No channels selected"
                     : "No clips match these channels"}
                 </h3>
-                <p className="mx-auto mt-2 max-w-md text-xs leading-5 text-muted">
+                <p className="relative mt-4 max-w-md text-xs leading-5 text-muted">
                   Every loaded clip is hidden by the channel filter. Your selected clips
                   are still kept.
                 </p>
                 <button
                   type="button"
                   onClick={handleSelectAllChannels}
-                  className="cf-btn cf-btn-primary mt-5 h-9 px-3 text-xs"
+                  className="cf-btn cf-btn-primary relative mt-6 h-10 px-5 text-xs"
                 >
+                  <FilterX className="size-3.5" aria-hidden="true" />
                   Show all channels
                 </button>
               </div>

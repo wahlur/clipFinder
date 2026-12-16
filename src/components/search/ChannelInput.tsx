@@ -34,13 +34,13 @@ export function ChannelInput({
     extracted.length > 0 && validateUsername(value) === null;
 
   return (
-    <div>
+    <div className="group">
       <label htmlFor={inputId} className="sr-only">
         Twitch channel {index + 1}
       </label>
       <div className="relative">
         <AtSign
-          className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-border-strong"
+          className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted transition-colors group-focus-within:text-accent"
           aria-hidden="true"
         />
         <input
@@ -62,38 +62,38 @@ export function ChannelInput({
           placeholder="twitch.tv/channel or channel name"
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
-          className="cf-input h-10 pl-9 pr-10"
+          className="cf-input h-11 pl-9 pr-10 text-sm"
         />
         {canRemove ? (
           <button
             type="button"
             onClick={onRemove}
             aria-label={`Remove channel ${index + 1}`}
-            className="absolute right-1 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-[2px] text-muted transition-colors hover:bg-surface-3 hover:text-foreground"
+            className="absolute right-1 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center border border-transparent text-muted transition-colors hover:border-danger hover:text-danger"
           >
             <X className="size-3.5" aria-hidden="true" />
           </button>
         ) : null}
       </div>
 
-      <div className="mt-1 min-h-[18px] text-xs">
+      <div className="mt-1.5 min-h-[17px] text-[11px]">
         {error ? (
           <p
             id={errorId}
-            className="flex items-center gap-1.5 font-medium text-foreground"
+            className="flex items-center gap-1.5 font-medium text-danger"
           >
             <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
             {error}
           </p>
         ) : value && looksLikeUrl && isValidPreview ? (
           <p className="flex items-center gap-1.5 text-muted">
-            <Link2 className="size-3.5 shrink-0 text-foreground" aria-hidden="true" />
+            <Link2 className="size-3.5 shrink-0 text-accent" aria-hidden="true" />
             Will search for{" "}
-            <span className="font-medium text-foreground">@{extracted}</span>
+            <span className="font-semibold text-foreground">@{extracted}</span>
           </p>
         ) : value && touched && !isValidPreview ? (
           <p className="flex items-center gap-1.5 text-muted">
-            <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
+            <AlertCircle className="size-3.5 shrink-0 text-warning" aria-hidden="true" />
             Use 4-25 letters, numbers or underscores.
           </p>
         ) : null}

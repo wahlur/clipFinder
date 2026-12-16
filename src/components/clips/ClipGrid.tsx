@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useMemo } from "react";
-import { ChevronDown, Loader2, Tv } from "lucide-react";
+import { ChevronDown, Loader2 } from "lucide-react";
 import type { Clip } from "@/types/clip";
 import { groupClipsByBroadcaster } from "@/utils/clips";
 import { ClipCard } from "./ClipCard";
@@ -59,11 +59,12 @@ function ClipGridComponent({
     return null;
   }
 
-  const renderCard = (clip: Clip) => (
+  const renderCard = (clip: Clip, index: number) => (
     <ClipCard
       key={clip.id}
       clip={clip}
       selected={selectedIds.has(clip.id)}
+      index={index}
       onToggle={onToggle}
       onOpen={onOpen}
     />
@@ -84,31 +85,36 @@ function ClipGridComponent({
                 key={group.key}
                 aria-label={`Clips from ${group.broadcasterName}`}
               >
-                <h3 className="mb-3 flex flex-wrap items-center gap-2.5 border-b border-border pb-2.5">
+                <h3 className="mb-3">
                   <button
                     type="button"
                     onClick={() => onToggleGroup(group.key)}
                     aria-expanded={!collapsed}
                     aria-controls={collapsed ? undefined : panelId}
-                    className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+                    className="flex w-full items-center gap-3 border border-foreground bg-surface px-3 py-2.5 text-left transition-colors hover:bg-surface-2"
                   >
                     <span className="sr-only">
                       {collapsed ? "Expand" : "Collapse"} clips from this channel.
                     </span>
                     <ChevronDown
-                      className={`size-4 shrink-0 text-muted transition-transform duration-150 ${
+                      className={`size-4 shrink-0 text-muted transition-transform duration-200 ${
                         collapsed ? "-rotate-90" : ""
                       }`}
                       aria-hidden="true"
                     />
-                    <span className="flex size-6 shrink-0 items-center justify-center border border-border bg-surface text-foreground">
-                      <Tv className="size-3" aria-hidden="true" />
+                    <span className="flex size-7 shrink-0 items-center justify-center bg-foreground font-mono text-[10px] font-semibold text-background">
+                      {String(index + 1).padStart(2, "0")}
                     </span>
-                    <span className="min-w-0 truncate text-[13px] font-semibold text-foreground">
-                      {group.broadcasterName}
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-muted">
+                        Channel
+                      </span>
+                      <span className="block truncate text-sm font-bold uppercase tracking-[0.02em] text-foreground">
+                        {group.broadcasterName}
+                      </span>
                     </span>
                     <span
-                      className="shrink-0 border border-border bg-surface px-1.5 py-0.5 text-[10px] font-normal text-muted tabular-nums"
+                      className="shrink-0 border border-border px-2 py-1 font-mono text-[9px] font-medium uppercase tracking-[0.08em] text-muted tabular-nums"
                       title="Currently visible clips from this channel"
                     >
                       {group.clips.length} shown
@@ -116,13 +122,13 @@ function ClipGridComponent({
                   </button>
                 </h3>
                 {collapsed ? (
-                  <p className="text-[11px] text-muted">
+                  <p className="border border-dashed border-border-strong px-4 py-3 text-[11px] text-muted">
                     {group.clips.length} clip{group.clips.length === 1 ? "" : "s"} hidden.
                     Expand to view them.
                   </p>
                 ) : (
                   <div id={panelId} className={GRID_CLASS}>
-                    {group.clips.map(renderCard)}
+                    {group.clips.map((clip, cardIndex) => renderCard(clip, cardIndex))}
                   </div>
                 )}
               </section>
@@ -130,16 +136,18 @@ function ClipGridComponent({
           })}
         </div>
       ) : (
-        <div className={GRID_CLASS}>{clips.map(renderCard)}</div>
+        <div className={GRID_CLASS}>
+          {clips.map((clip, index) => renderCard(clip, index))}
+        </div>
       )}
 
-      <div className="mt-6 flex flex-col items-center gap-3 border-t border-border pt-5">
+      <div className="mt-8 flex flex-col items-center gap-3 border-t border-foreground pt-5">
         {hasMore ? (
           <button
             type="button"
             onClick={onLoadMore}
             disabled={loadingMore}
-            className="cf-btn cf-btn-secondary h-9 px-4 text-xs"
+            className="cf-btn cf-btn-secondary h-10 px-5 text-xs"
           >
             {loadingMore ? (
               <>
@@ -154,12 +162,12 @@ function ClipGridComponent({
             )}
           </button>
         ) : (
-          <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-muted">
+          <p className="font-mono text-[9px] font-medium uppercase tracking-[0.12em] text-muted">
             No further pages reported by Twitch for this search
           </p>
         )}
         <p
-          className="text-[10px] font-medium uppercase tracking-[0.1em] text-muted"
+          className="font-mono text-[9px] font-medium uppercase tracking-[0.12em] text-muted"
           aria-live="polite"
         >
           Showing{" "}

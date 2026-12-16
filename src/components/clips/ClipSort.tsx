@@ -29,38 +29,40 @@ export function ClipSort({
   onToggleGroup,
 }: ClipSortProps) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <label
-        htmlFor="clip-sort"
-        className="cf-label inline-flex items-center gap-1.5"
-      >
-        <ArrowUpDown className="size-3.5 text-foreground" aria-hidden="true" />
-        Sort
-      </label>
-      <div className="relative">
-        <select
-          id="clip-sort"
-          value={sort}
-          onChange={(event) => onSortChange(event.target.value as SortOption)}
-          className="cf-input h-9 w-auto appearance-none pl-3 pr-8 text-xs font-medium"
+    <div className="flex flex-wrap items-end gap-3">
+      <div>
+        <label
+          htmlFor="clip-sort"
+          className="mb-1.5 flex items-center gap-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-muted"
         >
-          {SORT_ORDER.map((value) => (
-            <option key={value} value={value}>
-              {SORT_LABELS[value]}
-            </option>
-          ))}
-        </select>
-        <ChevronDown
-          className="pointer-events-none absolute right-2 top-1/2 size-3.5 -translate-y-1/2 text-muted"
-          aria-hidden="true"
-        />
+          <ArrowUpDown className="size-3 text-accent" aria-hidden="true" />
+          Sort
+        </label>
+        <div className="relative">
+          <select
+            id="clip-sort"
+            value={sort}
+            onChange={(event) => onSortChange(event.target.value as SortOption)}
+            className="cf-input h-10 w-auto min-w-44 appearance-none pr-9 text-xs font-medium"
+          >
+            {SORT_ORDER.map((value) => (
+              <option key={value} value={value}>
+                {SORT_LABELS[value]}
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            className="pointer-events-none absolute right-3 top-1/2 size-3.5 -translate-y-1/2 text-muted"
+            aria-hidden="true"
+          />
+        </div>
       </div>
 
       <button
         type="button"
         aria-pressed={groupByChannel}
         onClick={onToggleGroup}
-        className="cf-chip h-9 px-3 text-xs"
+        className="cf-chip h-10 px-4 text-[11px]"
       >
         <Tv className="size-3.5" aria-hidden="true" />
         Group by channel
