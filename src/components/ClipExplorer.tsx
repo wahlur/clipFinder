@@ -117,6 +117,13 @@ export function ClipExplorer() {
     [session.channels, clips],
   );
 
+  const groupByWeek = sort === "top-weekly";
+
+  const handleSortChange = useCallback((next: SortOption) => {
+    setSort(next);
+    if (next === "top-weekly") setGroupByChannel(false);
+  }, []);
+
   const filteredClips = useMemo(
     () => filterAndSortClips(clips, activeChannelIds, sort),
     [clips, activeChannelIds, sort],
@@ -661,7 +668,14 @@ export function ClipExplorer() {
                     Sort: {SORT_LABELS[sort]}
                   </li>
                   {groupByChannel ? (
-                    <li className="border border-border bg-surface px-3 py-2">Grouped by channel</li>
+                    <li className="border border-border bg-surface px-3 py-2">
+                      Grouped by channel
+                    </li>
+                  ) : null}
+                  {groupByWeek ? (
+                    <li className="border border-border bg-surface px-3 py-2">
+                      Grouped by week
+                    </li>
                   ) : null}
                 </ul>
               ) : null}
@@ -702,7 +716,8 @@ export function ClipExplorer() {
             <ClipSort
               sort={sort}
               groupByChannel={groupByChannel}
-              onSortChange={setSort}
+              groupDisabled={groupByWeek}
+              onSortChange={handleSortChange}
               onToggleGroup={() => setGroupByChannel((value) => !value)}
             />
           </div>
@@ -771,6 +786,7 @@ export function ClipExplorer() {
               <ClipGrid
                 clips={[]}
                 groupByChannel={false}
+                groupByWeek={false}
                 collapsedGroups={collapsedGroups}
                 selectedIds={selectedIds}
                 loading
@@ -901,6 +917,7 @@ export function ClipExplorer() {
               <ClipGrid
                 clips={visibleClips}
                 groupByChannel={groupByChannel}
+                groupByWeek={groupByWeek}
                 collapsedGroups={collapsedGroups}
                 selectedIds={selectedIds}
                 loading={false}

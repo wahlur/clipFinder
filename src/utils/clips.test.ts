@@ -2,14 +2,17 @@ import { describe, expect, it } from "vitest";
 import type { ChannelSearchResult } from "@/types/api";
 import type { Clip } from "@/types/clip";
 import {
+  SORT_LABELS,
   broadcasterGroupKey,
   collectSelectedClips,
   filterAndSortClips,
   filterClipsByChannel,
   groupClipsByBroadcaster,
+  groupClipsByWeek,
   sortClips,
   summarizeChannels,
   toggleCollapsedGroup,
+  weekGroupKey,
 } from "./clips";
 
 function makeClip(overrides: Partial<Clip> & { id: string }): Clip {
@@ -158,6 +161,51 @@ describe("sortClips", () => {
     expect(ids(sortClips(clips, "creator-desc"))).toEqual(["a", "b", "c", "d"]);
     expect(ids(clips)).toEqual(snapshot);
   });
+
+  it("sorts weekly top clips by newest week, then views within each week", () => {
+    const clips = [
+      makeClip({
+        id: "jan6-a",
+        viewCount: 100,
+        createdAt: "2026-01-06T12:00:00.000Z",
+      }),
+      makeClip({
+        id: "jan10-b",
+        viewCount: 300,
+        createdAt: "2026-01-10T12:00:00.000Z",
+      }),
+      makeClip({
+        id: "jan8-c",
+        viewCount: 300,
+        createdAt: "2026-01-08T12:00:00.000Z",
+      }),
+      makeClip({
+        id: "jan1-d",
+        viewCount: 1000,
+        createdAt: "2026-01-01T12:00:00.000Z",
+      }),
+      makeClip({
+        id: "dec24-e",
+        viewCount: 50,
+        createdAt: "2025-12-24T12:00:00.000Z",
+      }),
+      makeClip({
+        id: "bad-f",
+        viewCount: 9999,
+        createdAt: "not-a-date",
+      }),
+    ];
+
+    expect(SORT_LABELS["top-weekly"]).toBe("Top clips by week");
+    expect(ids(sortClips(clips, "top-weekly"))).toEqual([
+      "jan10-b",
+      "jan8-c",
+      "jan6-a",
+      "jan1-d",
+      "dec24-e",
+      "bad-f",
+    ]);
+  });
 });
 
 describe("channel filtering", () => {
@@ -186,6 +234,163 @@ describe("channel filtering", () => {
       "old-alpha",
       "mid-alpha",
     ]);
+  });
+});
+
+describe("weekly top grouping", () => {
+  const WEEKLY_CLIPS: Clip[] = [
+    makeClip({
+      id: "jan6-a",
+      viewCount: 100,
+      createdAt: "2026-01-06T12:00:00.000Z",
+    }),
+    makeClip({
+      id: "jan10-b",
+      viewCount: 300,
+      createdAt: "2026-01-10T12:00:00.000Z",
+    }),
+    makeClip({
+      id: "jan8-c",
+      viewCount: 300,
+      createdAt: "2026-01-08T12:00:00.000Z",
+    }),
+    makeClip({
+      id: "jan1-d",
+      viewCount: 1000,
+      createdAt: "2026-01-01T12:00:00.000Z",
+    }),
+    makeClip({
+      id: "dec24-e",
+      viewCount: 50,
+      createdAt: "2025-12-24T12:00:00.000Z",
+    }),
+    makeClip({
+      id: "sun-g",
+      viewCount: 10,
+      createdAt: "2026-01-04T23:59:59.000Z",
+    }),
+    makeClip({
+      id: "mon-h",
+      viewCount: 20,
+      createdAt: "2026-01-05T00:00:00.000Z",
+    }),
+    makeClip({
+      id: "bad-f",
+      viewCount: 9999,
+      createdAt: "not-a-date",
+    }),
+  ];
+
+  it("groups into Monday–Sunday UTC weeks, newest week first, with range labels", () => {
+    const groups = groupClipsByWeek(WEEKLY_CLIPS);
+
+    expect(
+      groups.map((group) => ({
+        key: group.key,
+        weekStart: group.weekStart,
+        weekEnd: group.weekEnd,
+        label: group.label,
+      })),
+    ).toEqual([
+      {
+        key: "week:2026-01-05",
+        weekStart: "2026-01-05",
+        weekEnd: "2026-01-11",
+        label: "January 5–11",
+      },
+      {
+        key: "week:2025-12-29",
+        weekStart: "2025-12-29",
+        weekEnd: "2026-01-04",
+        label: "December 29, 2025 – January 4, 2026",
+      },
+      {
+        key: "week:2025-12-22",
+        weekStart: "2025-12-22",
+        weekEnd: "2025-12-28",
+        label: "December 22–28",
+      },
+      {
+        key: "week:unknown",
+        weekStart: null,
+        weekEnd: null,
+        label: "Unknown date",
+      },
+    ]);
+  });
+
+  it("ranks clips inside each week by views, newest first on ties", () => {
+    const groups = groupClipsByWeek(WEEKLY_CLIPS);
+
+    expect(ids(groups[0].clips)).toEqual([
+      "jan10-b",
+      "jan8-c",
+      "jan6-a",
+      "mon-h",
+    ]);
+    expect(ids(groups[1].clips)).toEqual(["jan1-d", "sun-g"]);
+    expect(ids(groups[2].clips)).toEqual(["dec24-e"]);
+    expect(ids(groups[3].clips)).toEqual(["bad-f"]);
+  });
+
+  it("keeps Sunday and Monday clips in their own calendar weeks", () => {
+    const groups = groupClipsByWeek(WEEKLY_CLIPS);
+    const dec29Week = groups.find((group) => group.weekStart === "2025-12-29");
+    const jan5Week = groups.find((group) => group.weekStart === "2026-01-05");
+
+    expect(ids(dec29Week?.clips ?? [])).toContain("sun-g");
+    expect(ids(jan5Week?.clips ?? [])).toContain("mon-h");
+    expect(weekGroupKey(WEEKLY_CLIPS[5])).toBe("week:2025-12-29");
+    expect(weekGroupKey(WEEKLY_CLIPS[6])).toBe("week:2026-01-05");
+    expect(weekGroupKey(WEEKLY_CLIPS[7])).toBe("week:unknown");
+  });
+
+  it("summarizes each week's clip count, total views, and top views", () => {
+    const groups = groupClipsByWeek(WEEKLY_CLIPS);
+
+    expect(
+      groups.map((group) => ({
+        count: group.clips.length,
+        totalViews: group.totalViews,
+        topViews: group.topViews,
+      })),
+    ).toEqual([
+      { count: 4, totalViews: 720, topViews: 300 },
+      { count: 2, totalViews: 1010, topViews: 1000 },
+      { count: 1, totalViews: 50, topViews: 50 },
+      { count: 1, totalViews: 9999, topViews: 9999 },
+    ]);
+  });
+
+  it("formats a full January 1–7 week and a same-year cross-month week", () => {
+    const january = groupClipsByWeek([
+      makeClip({
+        id: "new-year",
+        createdAt: "2024-01-01T00:00:00.000Z",
+      }),
+      makeClip({
+        id: "jan-end",
+        createdAt: "2024-01-07T23:59:59.000Z",
+      }),
+    ]);
+    const crossMonth = groupClipsByWeek([
+      makeClip({ id: "aug", createdAt: "2026-08-31T00:00:00.000Z" }),
+      makeClip({ id: "sep", createdAt: "2026-09-06T23:59:59.000Z" }),
+    ]);
+
+    expect(january[0].label).toBe("January 1–7");
+    expect(january[0].weekStart).toBe("2024-01-01");
+    expect(january[0].weekEnd).toBe("2024-01-07");
+    expect(ids(january[0].clips)).toEqual(["jan-end", "new-year"]);
+    expect(crossMonth[0].label).toBe("August 31 – September 6");
+  });
+
+  it("returns no groups for an empty list and never mutates the source", () => {
+    const snapshot = ids(WEEKLY_CLIPS);
+
+    expect(groupClipsByWeek([])).toEqual([]);
+    groupClipsByWeek(WEEKLY_CLIPS);
+    expect(ids(WEEKLY_CLIPS)).toEqual(snapshot);
   });
 });
 

@@ -5,13 +5,30 @@ import type { Clip, SortOption } from "@/types/clip";
  * Local-only clip management helpers.
  *
  * Everything in this module operates on already retrieved clips: sorting,
- * filtering, channel grouping, selection lookups, and channel summaries never
- * perform network requests.
+ * filtering, channel grouping, weekly top grouping, selection lookups, and
+ * channel summaries never perform network requests.
  */
 
 const collator = new Intl.Collator("en", { sensitivity: "base", numeric: true });
+const DAY_MS = 24 * 60 * 60 * 1000;
+const WEEK_MS = 7 * DAY_MS;
+const MONTH_NAMES = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
 
 export const SORT_LABELS: Record<SortOption, string> = {
+  "top-weekly": "Top clips by week",
   newest: "Newest first",
   oldest: "Oldest first",
   "most-viewed": "Most viewed",
@@ -26,6 +43,53 @@ function parseTimestamp(value: string | null | undefined): number {
   if (!value) return 0;
   const time = Date.parse(value);
   return Number.isFinite(time) ? time : 0;
+}
+
+function isValidTime(time: number): boolean {
+  return Number.isFinite(time) && time > 0;
+}
+
+/** UTC Monday 00:00 of the calendar week containing `time`. */
+function weekStartMs(time: number): number {
+  const date = new Date(time);
+  const offset = (date.getUTCDay() + 6) % 7;
+  return Date.UTC(
+    date.getUTCFullYear(),
+    date.getUTCMonth(),
+    date.getUTCDate() - offset,
+  );
+}
+
+function isoDate(time: number): string {
+  return new Date(time).toISOString().slice(0, 10);
+}
+
+function weekRangeLabel(startMs: number): string {
+  const endMs = startMs + WEEK_MS - DAY_MS;
+  const start = new Date(startMs);
+  const end = new Date(endMs);
+  const startMonth = MONTH_NAMES[start.getUTCMonth()];
+  const endMonth = MONTH_NAMES[end.getUTCMonth()];
+  const startDay = start.getUTCDate();
+  const endDay = end.getUTCDate();
+  const startYear = start.getUTCFullYear();
+  const endYear = end.getUTCFullYear();
+
+  if (startYear !== endYear) {
+    return `${startMonth} ${startDay}, ${startYear} – ${endMonth} ${endDay}, ${endYear}`;
+  }
+  if (startMonth !== endMonth) {
+    return `${startMonth} ${startDay} – ${endMonth} ${endDay}`;
+  }
+  return `${startMonth} ${startDay}–${endDay}`;
+}
+
+function compareWeeksDesc(aTime: number, bTime: number): number {
+  const aKnown = isValidTime(aTime);
+  const bKnown = isValidTime(bTime);
+  if (aKnown && bKnown) return weekStartMs(bTime) - weekStartMs(aTime);
+  if (aKnown !== bKnown) return aKnown ? -1 : 1;
+  return 0;
 }
 
 /**
@@ -62,6 +126,12 @@ function compareDecorated(
   const right = b.clip;
 
   switch (sort) {
+    case "top-weekly":
+      return (
+        compareWeeksDesc(a.time, b.time) ||
+        b.clip.viewCount - a.clip.viewCount ||
+        b.time - a.time
+      );
     case "newest":
       return b.time - a.time;
     case "oldest":
@@ -191,7 +261,106 @@ export function groupClipsByBroadcaster(
   return Array.from(groups.values());
 }
 
-/** Immutable collapse toggle keyed by creator group key. */
+/**
+ * Stable identity for a calendar week: Monday 00:00 UTC through Sunday.
+ * Clips without a usable timestamp share the trailing `week:unknown` group.
+ */
+export function weekGroupKey(clip: Clip): string {
+  const time = parseTimestamp(clip.createdAt);
+  if (!isValidTime(time)) return "week:unknown";
+  return `week:${isoDate(weekStartMs(time))}`;
+}
+
+export interface WeekGroup {
+  key: string;
+  /** First day of the week (YYYY-MM-DD, UTC) or null for an unknown date. */
+  weekStart: string | null;
+  /** Last day of the week (YYYY-MM-DD, UTC) or null for an unknown date. */
+  weekEnd: string | null;
+  /** Human-readable range such as `January 5–11`. */
+  label: string;
+  /** Clips inside the week, highest view count first. */
+  clips: Clip[];
+  totalViews: number;
+  topViews: number;
+}
+
+/**
+ * Groups clips into Monday–Sunday UTC calendar weeks and ranks each week's
+ * clips by view count (highest first). Weeks are ordered newest first and
+ * clips with unusable timestamps land in a trailing “Unknown date” group.
+ */
+export function groupClipsByWeek(clips: readonly Clip[]): WeekGroup[] {
+  const buckets = new Map<
+    string,
+    {
+      key: string;
+      startMs: number | null;
+      entries: Array<{ clip: Clip; index: number; time: number }>;
+    }
+  >();
+
+  clips.forEach((clip, index) => {
+    const time = parseTimestamp(clip.createdAt);
+    const known = isValidTime(time);
+    const startMs = known ? weekStartMs(time) : null;
+    const key = startMs !== null ? `week:${isoDate(startMs)}` : "week:unknown";
+
+    let bucket = buckets.get(key);
+    if (!bucket) {
+      bucket = { key, startMs, entries: [] };
+      buckets.set(key, bucket);
+    }
+    bucket.entries.push({ clip, index, time });
+  });
+
+  return Array.from(buckets.values())
+    .map((bucket): WeekGroup => {
+      const ordered = bucket.entries
+        .slice()
+        .sort(
+          (a, b) =>
+            b.clip.viewCount - a.clip.viewCount ||
+            b.time - a.time ||
+            a.index - b.index,
+        );
+      const orderedClips = ordered.map((entry) => entry.clip);
+      let totalViews = 0;
+      let topViews = 0;
+
+      for (const clip of orderedClips) {
+        const views = Number.isFinite(clip.viewCount) ? clip.viewCount : 0;
+        totalViews += views;
+        if (views > topViews) topViews = views;
+      }
+
+      return {
+        key: bucket.key,
+        weekStart: bucket.startMs !== null ? isoDate(bucket.startMs) : null,
+        weekEnd:
+          bucket.startMs !== null
+            ? isoDate(bucket.startMs + WEEK_MS - DAY_MS)
+            : null,
+        label:
+          bucket.startMs !== null
+            ? weekRangeLabel(bucket.startMs)
+            : "Unknown date",
+        clips: orderedClips,
+        totalViews,
+        topViews,
+      };
+    })
+    .sort((a, b) => {
+      if (a.weekStart && b.weekStart) {
+        return b.weekStart.localeCompare(a.weekStart);
+      }
+      if (a.weekStart) return -1;
+      if (b.weekStart) return 1;
+      return 0;
+    });
+}
+
+/** Immutable collapse toggle keyed by a group key (channel or week). */
 export function toggleCollapsedGroup(
   collapsed: ReadonlySet<string>,
   key: string,

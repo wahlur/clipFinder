@@ -10,6 +10,8 @@ interface ClipCardProps {
   clip: Clip;
   selected: boolean;
   index?: number;
+  /** Weekly rank by views, when grouped into a week. */
+  rank?: number;
   onToggle: (id: string) => void;
   onOpen: (clip: Clip) => void;
 }
@@ -18,6 +20,7 @@ function ClipCardComponent({
   clip,
   selected,
   index = 0,
+  rank,
   onToggle,
   onOpen,
 }: ClipCardProps) {
@@ -123,7 +126,17 @@ function ClipCardComponent({
         </span>
 
         <span className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-2.5 text-[10px] text-muted">
-          <span className="font-mono tabular-nums">{formatViews(clip.viewCount)} views</span>
+          <span className="flex items-center gap-1.5 font-mono tabular-nums">
+            {rank ? (
+              <span
+                className="border border-foreground bg-accent-fill px-1 py-0.5 text-[9px] font-semibold leading-none text-accent-fill-fg"
+                title={`Weekly views rank: #${rank}`}
+              >
+                #{rank}
+              </span>
+            ) : null}
+            {formatViews(clip.viewCount)} views
+          </span>
           <span className="inline-flex items-center gap-1 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-foreground transition-colors group-hover:text-accent">
             Open clip
             <ArrowUpRight className="size-3" aria-hidden="true" />

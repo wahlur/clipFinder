@@ -18,6 +18,22 @@ describe("clip management UI", () => {
     expect(explorer).toMatch(/onToggleSelected=\{\(\) => handleToggleClip\(playerClip\.id\)\}/);
   });
 
+  it("offers a weekly top-clips sort and wires weekly grouping", () => {
+    const explorer = readSource("../components/ClipExplorer.tsx");
+    const sort = readSource("../components/clips/ClipSort.tsx");
+    const grid = readSource("../components/clips/ClipGrid.tsx");
+    const helpers = readSource("../utils/clips.ts");
+
+    expect(sort).toMatch(/"top-weekly"/);
+    expect(helpers).toMatch(/"top-weekly": "Top clips by week"/);
+    expect(grid).toMatch(/groupClipsByWeek/);
+    expect(grid).toMatch(/Top clips from \$\{group\.label\}/);
+    expect(grid).toMatch(/renderCard\(clip, cardIndex, cardIndex \+ 1\)/);
+    expect(explorer).toMatch(/const groupByWeek = sort === "top-weekly"/);
+    expect(explorer).toMatch(/groupByWeek=\{groupByWeek\}/);
+    expect(explorer).toMatch(/groupDisabled=\{groupByWeek\}/);
+  });
+
   it("groups clips by channel instead of by clip creator", () => {
     const sort = readSource("../components/clips/ClipSort.tsx");
     const grid = readSource("../components/clips/ClipGrid.tsx");

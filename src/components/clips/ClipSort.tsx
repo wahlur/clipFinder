@@ -5,6 +5,7 @@ import type { SortOption } from "@/types/clip";
 import { SORT_LABELS } from "@/utils/clips";
 
 const SORT_ORDER: SortOption[] = [
+  "top-weekly",
   "newest",
   "oldest",
   "most-viewed",
@@ -18,6 +19,7 @@ const SORT_ORDER: SortOption[] = [
 interface ClipSortProps {
   sort: SortOption;
   groupByChannel: boolean;
+  groupDisabled?: boolean;
   onSortChange: (sort: SortOption) => void;
   onToggleGroup: () => void;
 }
@@ -25,6 +27,7 @@ interface ClipSortProps {
 export function ClipSort({
   sort,
   groupByChannel,
+  groupDisabled = false,
   onSortChange,
   onToggleGroup,
 }: ClipSortProps) {
@@ -61,7 +64,13 @@ export function ClipSort({
       <button
         type="button"
         aria-pressed={groupByChannel}
+        disabled={groupDisabled}
         onClick={onToggleGroup}
+        title={
+          groupDisabled
+            ? "Switch to another sort to group by channel"
+            : undefined
+        }
         className="cf-chip h-10 px-4 text-[11px]"
       >
         <Tv className="size-3.5" aria-hidden="true" />

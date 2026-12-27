@@ -22,6 +22,7 @@ export interface Clip {
 export type DatePreset = "24h" | "7d" | "30d" | "90d" | "custom";
 
 export type SortOption =
+  | "top-weekly"
   | "newest"
   | "oldest"
   | "most-viewed"

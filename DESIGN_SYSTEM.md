@@ -176,12 +176,27 @@ Rules:
 - Summary `ul`: wrapped ledger cells (gap-px on border background) with mono values.
 - Status tags: flat rectangular 1px bordered tags (`LIVE TWITCH DATA`,
   `MORE CLIPS AVAILABLE`, `NO FURTHER PAGES`) — no pills.
+- Sort menu includes `Top clips by week` plus the eight existing sorts. Selecting
+  it switches the grid into weekly buckets; `Group by channel` is disabled with a
+  tooltip while weekly sort is active to keep grouping modes unambiguous.
 - Filter panel: flat ink-bordered panel; mono header; channel filters are rectangular
   `cf-chip` toggles; selection buttons are rectangular secondary `cf-btn`; selected
   count at right; helper copy below.
 - Live data note: flat bordered strip with orange left rule and mono `LIVE DATA` label.
 - Empty/failed states: ink-bordered paper panel with a huge ghost index numeral on the
   right, mono tag, Anton headline, left-aligned copy, and an action button.
+
+### Weekly top clips (`ClipGrid` week mode)
+
+- Weeks are Monday–Sunday UTC buckets, newest week first. Headers match channel
+  headers but swap the inverted index block for an orange index block, overline
+  `Week`, a date-range title such as `January 5–11` (or `December 29, 2025 –
+  January 4, 2026`), and a right-hand mono stat (`N clips / top 1.2M views`).
+- Clips inside each week are ordered by view count descending (newest tiebreak)
+  and carry a small orange `#1`, `#2`, … rank badge beside the view count.
+- Collapse uses the same `aria-expanded`/`aria-controls` pattern and stable
+  `week:YYYY-MM-DD` keys. Unusable timestamps fall into a trailing `Unknown date`
+  group. Header buttons carry a UTC calendar-week tooltip.
 
 ### Clip card (`ClipCard`)
 

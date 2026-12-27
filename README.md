@@ -45,10 +45,10 @@ Implemented:
   live-data labelling.
 - **Grid**: thumbnail-only cards (no hover previews, autoplay, or video players
   inside the grid), responsive from 1 column on phones to 4 on wide desktops.
-- **Toolbar**: all eight sorts (newest/oldest, most/least viewed, channel
-  A–Z/Z–A, clip creator A–Z/Z–A), optional grouping by channel, and
-  per-channel filters. Sorting, grouping, and filtering operate on loaded clips
-  only and never refetch from Twitch.
+- **Toolbar**: all nine sorts (top clips by week, newest/oldest, most/least
+  viewed, channel A–Z/Z–A, clip creator A–Z/Z–A), optional grouping by channel,
+  and per-channel filters. Sorting, grouping, and filtering operate on loaded
+  clips only and never refetch from Twitch.
 - **Stable ordering**: sorts use parsed timestamps and numeric view counts, fall
   back consistently for missing values, and keep a deterministic order. Channel
   and creator names compare case-insensitively with numeric-aware collation.
@@ -56,6 +56,13 @@ Implemented:
   broadcaster ID where available and a normalized name fallback otherwise.
   Groups show their own clip counts, collapse and expand individually with
   `aria-expanded`, and preserve the active sort, filters, and selection.
+- **Weekly top clips** (`Top clips by week` sort): buckets loaded clips into
+  Monday–Sunday UTC calendar weeks ordered newest first, labels each header with
+  its date range (e.g. `January 5–11` or `December 29, 2025 – January 4, 2026`),
+  ranks clips inside each week by view count (`#1`, `#2`, …), shows weekly
+  totals and top views, and supports collapse/expand. Weekly grouping takes over
+  from channel grouping while active; clips with unusable timestamps land in a
+  trailing `Unknown date` group.
 - **Channel filters** that list every resolved channel with a per-channel loaded
   count, a “more pages” marker, and an explicit empty/not-found state. Toggle All,
   None, or any combination. Empty or failed channels stay visible and explain
@@ -421,12 +428,17 @@ The suite covers:
 - invalid, empty, and failed channel states;
 - atomic search sessions: full reset on a new search, independent cursors on
   “load more”, deduplication, cursor exhaustion, and no mixing between searches;
-- all eight sorts, stable tie-breaking, missing and unparsable values, and
+- all nine sorts, stable tie-breaking, missing and unparsable values, and
   case-insensitive name ordering;
+- weekly top clips: Monday–Sunday UTC buckets, newest-first week order,
+  views-descending ranking with newest tiebreak, range labels (same month,
+  cross-month, cross-year), weekly counters, unknown-date fallback, and stable
+  week keys;
 - channel filtering by broadcaster ID, including empty, failed, and invalid
   channels, plus per-channel summaries;
-- channel grouping by broadcaster ID, name fallback, and collapse state, and
-  selection persistence across sort/filter/group operations;
+- channel grouping by broadcaster ID, name fallback, and collapse state, weekly
+  group collapse state, and selection persistence across sort/filter/group
+  operations;
 - a loose performance ceiling for sorting, filtering, and grouping 100–2,000
   clips;
 - route validation for channel limits, duplicates, ranges, configuration, and
@@ -640,10 +652,10 @@ attacker-controlled host.
 2. **Phase 2 — Live Twitch search.** Complete: app-token auth, channel
    resolution, per-channel clip retrieval, cursor pagination, deduplication,
    partial-failure reporting, and validated server route.
-3. **Phase 3 — Clip management.** Complete: all eight sorts, channel grouping
-   with collapse, per-channel filtering and counts, stable ID-based selection,
-   independent cursors, atomic search sessions, and honest completeness
-   reporting.
+3. **Phase 3 — Clip management.** Complete: all nine sorts, weekly top clips
+   with date-range groups and view ranks, channel grouping with collapse,
+   per-channel filtering and counts, stable ID-based selection, independent
+   cursors, atomic search sessions, and honest completeness reporting.
 4. **Phase 4 — Clipboard URL export.** Complete: standard Twitch clip URLs are
    collected, deduplicated, and copied entirely in the browser, with predictable
    ordering, unique counts, and explicit clipboard failure handling.
