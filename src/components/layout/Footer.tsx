@@ -23,7 +23,7 @@ export function Footer() {
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between lg:flex-col lg:items-end">
             <span
               aria-hidden="true"
-              className="cf-barcode text-foreground"
+              className="cf-barcode text-accent-fill"
             />
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-muted">
               <a

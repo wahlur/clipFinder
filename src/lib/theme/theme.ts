@@ -1,8 +1,8 @@
 export type Theme = "light" | "dark";
 
 export const THEME_STORAGE_KEY = "clipfinder-theme";
-export const LIGHT_THEME_COLOR = "#efe9dc";
-export const DARK_THEME_COLOR = "#0d0b08";
+export const LIGHT_THEME_COLOR = "#0b0812";
+export const DARK_THEME_COLOR = "#030207";
 
 export function parseTheme(value: string | null | undefined): Theme | null {
   return value === "light" || value === "dark" ? value : null;

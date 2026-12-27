@@ -17,10 +17,14 @@ import type {
 import type { ClipsRequest } from "@/types/api";
 import { requestClips } from "@/lib/api/clips";
 import {
+  MAX_LOAD_ALL_PAGES,
+  loadAllClipPages,
+} from "@/lib/clips/load-all";
+import {
   EMPTY_CLIP_SESSION,
   appendClipSession,
   createClipSession,
-  nextCursors,
+  nextPageRequest,
   type ClipSession,
 } from "@/lib/clips/session";
 import { getPresetRange, toUtcIso } from "@/utils/dates";
@@ -83,6 +87,7 @@ export function ClipExplorer() {
   const [session, setSession] = useState<ClipSession>(EMPTY_CLIP_SESSION);
   const [activeSearch, setActiveSearch] = useState<ActiveSearch | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [loadingAll, setLoadingAll] = useState(false);
   const [paginationError, setPaginationError] = useState<string | null>(null);
   const [paginationNotice, setPaginationNotice] = useState<string | null>(null);
 
@@ -100,6 +105,7 @@ export function ClipExplorer() {
 
   const searchController = useRef<AbortController | null>(null);
   const loadMoreController = useRef<AbortController | null>(null);
+  const loadAllRunRef = useRef(0);
   const resultsRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -277,9 +283,13 @@ export function ClipExplorer() {
     setVisibleCount(PAGE_SIZE);
     setSort("newest");
     setGroupByChannel(false);
+    setLoadingAll(false);
+    setLoadingMore(false);
 
+    loadAllRunRef.current += 1;
     searchController.current?.abort();
     loadMoreController.current?.abort();
+    loadMoreController.current = null;
 
     const controller = new AbortController();
     searchController.current = controller;
@@ -326,16 +336,16 @@ export function ClipExplorer() {
       return;
     }
 
-    if (loadingMore || searching || !activeSearch) return;
+    if (loadingMore || loadingAll || searching || !activeSearch) return;
 
-    const cursors = nextCursors(session.channels);
-    if (Object.keys(cursors).length === 0) return;
+    const nextPage = nextPageRequest(session.channels);
+    if (Object.keys(nextPage.cursors).length === 0) return;
 
     const payload: ClipsRequest = {
-      channels: activeSearch.channels,
+      channels: nextPage.channels,
       start: activeSearch.start,
       end: activeSearch.end,
-      cursors,
+      cursors: nextPage.cursors,
       pageSize: LOAD_MORE_PAGE_SIZE,
     };
 
@@ -395,11 +405,134 @@ export function ClipExplorer() {
   }, [
     activeSearch,
     filteredClips.length,
+    loadingAll,
     loadingMore,
     searching,
     session,
     visibleCount,
   ]);
+
+  const handleLoadAll = useCallback(() => {
+    if (loadingMore || loadingAll || searching || !activeSearch) return;
+
+    const startPage = nextPageRequest(session.channels);
+
+    setPaginationError(null);
+
+    if (Object.keys(startPage.cursors).length === 0) {
+      const wasHidden = visibleCount < filteredClips.length;
+      setVisibleCount(filteredClips.length);
+      setPaginationNotice(
+        wasHidden
+          ? `Showing all ${clips.length} loaded clips.`
+          : "No more healthy pages are available to load.",
+      );
+      return;
+    }
+
+    loadMoreController.current?.abort();
+    const controller = new AbortController();
+    loadMoreController.current = controller;
+    const runId = ++loadAllRunRef.current;
+
+    setLoadingAll(true);
+    setPaginationNotice("Loading all clips…");
+    // Reveal every clip that is already loaded while the remaining pages arrive.
+    setVisibleCount((count) => Math.max(count, clips.length));
+
+    void (async () => {
+      try {
+        const result = await loadAllClipPages({
+          session,
+          start: activeSearch.start,
+          end: activeSearch.end,
+          pageSize: LOAD_MORE_PAGE_SIZE,
+          signal: controller.signal,
+          requestPage: (payload, signal) => requestClips(payload, signal),
+          onPage: (updated) => {
+            if (loadAllRunRef.current !== runId) return;
+
+            setSession(updated);
+            setVisibleCount(updated.clips.length);
+            setPaginationNotice(
+              `Loading all clips… ${updated.clips.length} loaded so far.`,
+            );
+          },
+        });
+
+        if (loadAllRunRef.current !== runId) return;
+
+        setSession(result.session);
+        setVisibleCount(result.session.clips.length);
+
+        const parts: string[] = [];
+        const addedLabel = `${result.clipsAdded} new clip${
+          result.clipsAdded === 1 ? "" : "s"
+        }`;
+
+        if (result.stopReason === "aborted") {
+          parts.push(
+            `Stopped loading all clips at ${result.session.clips.length} loaded.`,
+          );
+        } else if (result.stopReason === "page-limit") {
+          parts.push(
+            `Loaded ${addedLabel} (${result.pagesLoaded} page${
+              result.pagesLoaded === 1 ? "" : "s"
+            }). Reached the ${MAX_LOAD_ALL_PAGES}-page safety limit; click Load all clips again to continue.`,
+          );
+        } else if (result.stopReason === "no-progress") {
+          parts.push(
+            `Loaded ${addedLabel}, then stopped because the next page returned no new clips.`,
+          );
+        } else {
+          parts.push(
+            `Loaded all available clips: ${addedLabel}, ${result.session.clips.length} loaded.`,
+          );
+        }
+
+        if (result.failedChannels.length > 0) {
+          parts.push(
+            `Could not load every page for ${result.failedChannels.join(
+              ", ",
+            )}. Loaded results are unchanged.`,
+          );
+        }
+
+        setPaginationNotice(parts.join(" "));
+      } catch (error) {
+        if (loadAllRunRef.current !== runId) return;
+        if (!isAbort(error)) {
+          setPaginationError(messageForError(error));
+        }
+      } finally {
+        if (loadAllRunRef.current === runId) {
+          setLoadingAll(false);
+          if (loadMoreController.current === controller) {
+            loadMoreController.current = null;
+          }
+        }
+      }
+    })();
+  }, [
+    activeSearch,
+    clips.length,
+    filteredClips.length,
+    loadingAll,
+    loadingMore,
+    searching,
+    session,
+    visibleCount,
+  ]);
+
+  const handleStopLoadAll = useCallback(() => {
+    if (!loadingAll) return;
+
+    loadAllRunRef.current += 1;
+    loadMoreController.current?.abort();
+    loadMoreController.current = null;
+    setLoadingAll(false);
+    setPaginationNotice(`Stopped loading all clips at ${clips.length} loaded.`);
+  }, [clips.length, loadingAll]);
 
   const handleToggleClip = useCallback((id: string) => {
     setCopyNotice(null);
@@ -791,6 +924,7 @@ export function ClipExplorer() {
                 selectedIds={selectedIds}
                 loading
                 loadingMore={false}
+                loadingAll={false}
                 remoteHasMore={false}
                 visibleCount={0}
                 totalCount={0}
@@ -798,6 +932,8 @@ export function ClipExplorer() {
                 onOpen={handleOpenClip}
                 onToggleGroup={handleToggleGroup}
                 onLoadMore={handleLoadMore}
+                onLoadAll={handleLoadAll}
+                onStopLoadAll={handleStopLoadAll}
               />
             ) : !hasSearched ? (
               <div className="relative overflow-hidden border border-foreground bg-surface px-6 py-12 sm:px-10 sm:py-14">
@@ -922,6 +1058,7 @@ export function ClipExplorer() {
                 selectedIds={selectedIds}
                 loading={false}
                 loadingMore={loadingMore}
+                loadingAll={loadingAll}
                 remoteHasMore={remoteHasMore}
                 visibleCount={visibleClips.length}
                 totalCount={filteredClips.length}
@@ -929,6 +1066,8 @@ export function ClipExplorer() {
                 onOpen={handleOpenClip}
                 onToggleGroup={handleToggleGroup}
                 onLoadMore={handleLoadMore}
+                onLoadAll={handleLoadAll}
+                onStopLoadAll={handleStopLoadAll}
               />
             )}
           </div>

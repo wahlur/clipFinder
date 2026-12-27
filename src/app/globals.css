@@ -37,71 +37,73 @@
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  --cf-background: #efe9dc;
-  --cf-surface: #faf6ec;
-  --cf-surface-2: #e8e0cf;
-  --cf-surface-3: #d9cfba;
-  --cf-border: #c4b8a2;
-  --cf-border-strong: #8b7d66;
-  --cf-foreground: #19150f;
-  --cf-muted: #635a4d;
-  --cf-muted-strong: #3a3329;
-  --cf-accent: #bd2c09;
-  --cf-accent-strong: #962207;
-  --cf-accent-soft: #f8dccf;
-  --cf-accent-fill: #ff5a1f;
-  --cf-accent-fill-fg: #1a0d05;
-  --cf-success: #2f6b3a;
-  --cf-warning: #9a4a06;
-  --cf-danger: #b42318;
-  --cf-live: #ff5a1f;
-  --cf-dark: #19150f;
-  --cf-dark-text: #faf6ec;
+  /* Soft black — lifted violet-charcoal surfaces. */
+  --cf-background: #0b0812;
+  --cf-surface: #130f1d;
+  --cf-surface-2: #1b1529;
+  --cf-surface-3: #261d38;
+  --cf-border: #362b4d;
+  --cf-border-strong: #7c63b0;
+  --cf-foreground: #f7f2ff;
+  --cf-muted: #b3a7cc;
+  --cf-muted-strong: #d9d0ec;
+  --cf-accent: #c28dff;
+  --cf-accent-strong: #d8b4fe;
+  --cf-accent-soft: #2a1745;
+  --cf-accent-fill: #b45cff;
+  --cf-accent-fill-fg: #0c0515;
+  --cf-success: #7fdc9c;
+  --cf-warning: #f2c17d;
+  --cf-danger: #ff8fa3;
+  --cf-live: #b45cff;
+  --cf-dark: #f7f2ff;
+  --cf-dark-text: #0b0812;
 
-  --cf-placeholder: #8c806b;
-  --cf-scrollbar: #b5a88f;
-  --cf-scrollbar-hover: #8b7d66;
-  --cf-hard-shadow: #ff5a1f;
-  --cf-dot: rgb(25 21 15 / 0.06);
-  --cf-hatch: rgb(25 21 15 / 0.09);
-  --cf-chip-count-bg: #e8e0cf;
-  --cf-chip-count-active-bg: rgb(250 246 236 / 0.16);
+  --cf-placeholder: #8f84a8;
+  --cf-scrollbar: #46385f;
+  --cf-scrollbar-hover: #6a5498;
+  --cf-hard-shadow: #b45cff;
+  --cf-dot: rgb(192 132 252 / 0.08);
+  --cf-hatch: rgb(216 180 254 / 0.1);
+  --cf-chip-count-bg: #241b35;
+  --cf-chip-count-active-bg: rgb(12 5 21 / 0.16);
 }
 
 .dark {
   color-scheme: dark;
 
-  --cf-background: #0d0b08;
-  --cf-surface: #15120d;
-  --cf-surface-2: #1d1912;
-  --cf-surface-3: #2b251b;
-  --cf-border: #3b3327;
-  --cf-border-strong: #76664c;
-  --cf-foreground: #f3ecdd;
-  --cf-muted: #a89d8a;
-  --cf-muted-strong: #d4c9b5;
-  --cf-accent: #ff7a45;
-  --cf-accent-strong: #ffa07a;
-  --cf-accent-soft: #3b1b0e;
-  --cf-accent-fill: #ff5a1f;
-  --cf-accent-fill-fg: #140c06;
-  --cf-success: #7fbf8c;
-  --cf-warning: #e8a15c;
-  --cf-danger: #ff7b6b;
-  --cf-live: #ff5a1f;
-  --cf-dark: #f3ecdd;
-  --cf-dark-text: #0d0b08;
+  /* Pure black — deeper midnight with brighter violet accents. */
+  --cf-background: #030207;
+  --cf-surface: #090611;
+  --cf-surface-2: #0f0a1a;
+  --cf-surface-3: #171024;
+  --cf-border: #281d3d;
+  --cf-border-strong: #7657b3;
+  --cf-foreground: #faf7ff;
+  --cf-muted: #b3a6cc;
+  --cf-muted-strong: #ddd3f0;
+  --cf-accent: #cf9bff;
+  --cf-accent-strong: #e4c7ff;
+  --cf-accent-soft: #241238;
+  --cf-accent-fill: #b564ff;
+  --cf-accent-fill-fg: #090312;
+  --cf-success: #7fdc9c;
+  --cf-warning: #f2c17d;
+  --cf-danger: #ff8fa3;
+  --cf-live: #b564ff;
+  --cf-dark: #faf7ff;
+  --cf-dark-text: #030207;
 
-  --cf-placeholder: #857a67;
-  --cf-scrollbar: #3b3327;
-  --cf-scrollbar-hover: #76664c;
-  --cf-hard-shadow: #ff5a1f;
-  --cf-dot: rgb(243 236 221 / 0.055);
-  --cf-hatch: rgb(243 236 221 / 0.08);
-  --cf-chip-count-bg: #1d1912;
-  --cf-chip-count-active-bg: rgb(13 11 8 / 0.14);
+  --cf-placeholder: #8b7fa6;
+  --cf-scrollbar: #3a2a57;
+  --cf-scrollbar-hover: #5d458f;
+  --cf-hard-shadow: #b564ff;
+  --cf-dot: rgb(201 154 255 / 0.07);
+  --cf-hatch: rgb(228 199 255 / 0.09);
+  --cf-chip-count-bg: #1c1330;
+  --cf-chip-count-active-bg: rgb(9 3 18 / 0.16);
 }
 
 html {
@@ -559,9 +561,9 @@ html.overflow-hidden {
   }
 
   .cf-chip[aria-pressed="true"] {
-    border-color: var(--color-foreground);
-    background-color: var(--color-foreground);
-    color: var(--color-background);
+    border-color: var(--cf-accent-strong);
+    background-color: var(--cf-accent-fill);
+    color: var(--cf-accent-fill-fg);
   }
 
   .cf-chip[aria-pressed="true"]:focus-visible {
@@ -579,6 +581,6 @@ html.overflow-hidden {
 
   .cf-chip[aria-pressed="true"] .cf-chip-count {
     background-color: var(--cf-chip-count-active-bg);
-    color: var(--color-background);
+    color: var(--cf-accent-fill-fg);
   }
 }

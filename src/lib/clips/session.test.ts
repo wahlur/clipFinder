@@ -6,6 +6,7 @@ import {
   appendClipSession,
   createClipSession,
   nextCursors,
+  nextPageRequest,
 } from "./session";
 
 function makeClip(overrides: Partial<Clip> & { id: string }): Clip {
@@ -334,6 +335,97 @@ describe("nextCursors", () => {  it("returns only channels with both a cursor an
     expect(
       nextCursors([makeChannel({ input: "alpha", id: "b1" })]),
     ).toEqual({});
+  });
+});
+
+describe("nextPageRequest", () => {
+  it("pairs each pending cursor with that channel's original input only", () => {
+    const request = nextPageRequest([
+      makeChannel({
+        input: "@Alpha",
+        id: "b1",
+        state: "incomplete",
+        hasMore: true,
+        cursor: "c1",
+      }),
+      makeChannel({
+        input: "https://www.twitch.tv/beta",
+        id: "b2",
+        state: "incomplete",
+        hasMore: true,
+        cursor: "c2",
+      }),
+      makeChannel({
+        input: "gamma",
+        id: "b3",
+        state: "ok",
+        hasMore: false,
+        cursor: null,
+      }),
+    ]);
+
+    expect(request).toEqual({
+      channels: ["@Alpha", "https://www.twitch.tv/beta"],
+      cursors: { b1: "c1", b2: "c2" },
+    });
+  });
+
+  it("excludes finished, failed, invalid, and duplicate channels", () => {
+    const request = nextPageRequest([
+      makeChannel({
+        input: "alpha",
+        id: "b1",
+        state: "incomplete",
+        hasMore: true,
+        cursor: "c1",
+      }),
+      makeChannel({
+        input: "alpha duplicate",
+        id: "b1",
+        state: "incomplete",
+        hasMore: true,
+        cursor: "c1-dup",
+      }),
+      makeChannel({
+        input: "failed",
+        id: "b2",
+        state: "failed",
+        hasMore: true,
+        cursor: "c2",
+      }),
+      makeChannel({
+        input: "invalid",
+        id: "b3",
+        state: "invalid",
+        hasMore: true,
+        cursor: "c3",
+      }),
+      makeChannel({
+        input: "missing-id",
+        id: null,
+        state: "incomplete",
+        hasMore: true,
+        cursor: "c4",
+      }),
+      makeChannel({
+        input: "missing-cursor",
+        id: "b4",
+        state: "incomplete",
+        hasMore: true,
+        cursor: null,
+      }),
+    ]);
+
+    expect(request).toEqual({
+      channels: ["alpha"],
+      cursors: { b1: "c1" },
+    });
+  });
+
+  it("returns an empty request when no channel has another page", () => {
+    expect(
+      nextPageRequest([makeChannel({ input: "alpha", id: "b1" })]),
+    ).toEqual({ channels: [], cursors: {} });
   });
 });
 

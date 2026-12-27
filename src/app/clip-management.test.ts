@@ -18,6 +18,20 @@ describe("clip management UI", () => {
     expect(explorer).toMatch(/onToggleSelected=\{\(\) => handleToggleClip\(playerClip\.id\)\}/);
   });
 
+  it("wires Load all clips through the paginated load-all helper", () => {
+    const explorer = readSource("../components/ClipExplorer.tsx");
+    const grid = readSource("../components/clips/ClipGrid.tsx");
+
+    expect(explorer).toMatch(/loadAllClipPages/);
+    expect(explorer).toMatch(/handleLoadAll/);
+    expect(explorer).toMatch(/loadingAll=\{loadingAll\}/);
+    expect(explorer).toMatch(/onLoadAll=\{handleLoadAll\}/);
+    expect(explorer).toMatch(/onStopLoadAll=\{handleStopLoadAll\}/);
+    expect(grid).toMatch(/Load all clips/);
+    expect(grid).toMatch(/onClick=\{onLoadAll\}/);
+    expect(grid).toMatch(/onClick=\{onStopLoadAll\}/);
+  });
+
   it("offers a weekly top-clips sort and wires weekly grouping", () => {
     const explorer = readSource("../components/ClipExplorer.tsx");
     const sort = readSource("../components/clips/ClipSort.tsx");

@@ -38,7 +38,12 @@ Implemented:
   then requests each channel’s next page with its own cursor. Later pages use
   the maximum Twitch page size of 100 clips per channel to reduce round trips.
   New pages are merged, deduplicated by clip ID, and never clear the current
-  selection.
+  selection. Pagination requests include only channels that still have cursors,
+  so finished, failed, or invalid channels are not restarted from page one.
+- **Load all clips** loops through every remaining healthy cursor with live
+  progress (“Loading all clips… N loaded”), a Stop button, failure skipping,
+  a no-progress guard, and a 25-page safety limit per click. It reveals all
+  loaded clips when finished and keeps the existing selection intact.
 - **Partial-failure reporting** that distinguishes successful, empty, invalid,
   failed, and still-paginating channels, with a retry path.
 - **Clip discovery UI** with loading skeletons, empty states, and clear
@@ -434,6 +439,9 @@ The suite covers:
   views-descending ranking with newest tiebreak, range labels (same month,
   cross-month, cross-year), weekly counters, unknown-date fallback, and stable
   week keys;
+- load-all pagination: multi-page cursor exhaustion, pending-channel-only
+  requests, failure/invalid skipping, no-progress stop, page-limit stop, and
+  pre-aborted signals;
 - channel filtering by broadcaster ID, including empty, failed, and invalid
   channels, plus per-channel summaries;
 - channel grouping by broadcaster ID, name fallback, and collapse state, weekly
@@ -617,19 +625,21 @@ attacker-controlled host.
 
 ## Design and behavior notes
 
-- “Broadcast contact sheet” identity: warm paper in light mode, lamp-black in
-  dark mode, signal orange (`#FF5A1F`) reserved for action/live states, Anton
-  display type, Archivo UI text, IBM Plex Mono metadata, hard rules, tally
-  squares, timecode ticks, halftone dot paper, offset print shadows, and flat
-  editorial cards. Full decisions live in `DESIGN_SYSTEM.md`; the workflow lives
-  in `DESIGN_WORKFLOW.md`.
+- “Broadcast contact sheet” identity rendered in black with bright purple accents:
+  soft violet-charcoal in the default (light) theme, pure black in the dark
+  theme, bright purple (`#B45CFF` / `#B564FF`) reserved for action/live/selection
+  states, lavender-white text, Anton display type, Archivo UI text, IBM Plex
+  Mono metadata, hard rules, tally squares, timecode ticks, halftone dot
+  texture, offset purple shadows, and flat editorial cards. Full decisions live
+  in `DESIGN_SYSTEM.md`; the workflow lives in `DESIGN_WORKFLOW.md`.
 - No gradients, glassmorphism, blurred glows, pill clusters, or marquee motion.
   Motion is CSS-only and respects `prefers-reduced-motion`. Theme tokens and
   shared controls (`cf-label`, `cf-input`, `cf-btn`, `cf-chip`, `cf-outline`,
   `cf-ruler`, `cf-skeleton`) live in `src/app/globals.css`.
-- Primary contrast pairs: ink on paper 15:1+, ivory on dark 16.7:1+, muted copy
-  5.6:1+ light / 7:1+ dark, and near-black on signal orange 6:1. Orange text
-  (`--cf-accent`) is never placed on orange fills.
+- Primary contrast pairs: lavender-white on soft black 18:1+, lavender-white on
+  pure black 19:1+, muted copy 8:1+, and near-black on bright purple fill 5.6:1+.
+  Active chips and selections use the bright purple fill with dark text; purple
+  text accents are never placed on purple fills.
 - Selection is independent of sorting, filtering, and pagination, so the export
   bar count stays stable while the visible result set changes. Group collapse is
   keyed by the stable channel group key, so it also survives sort and filter

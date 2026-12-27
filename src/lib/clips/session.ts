@@ -154,3 +154,33 @@ export function nextCursors(
 
   return cursors;
 }
+
+export interface NextPageRequest {
+  /** Original inputs for channels that still have another page. */
+  channels: string[];
+  /** Broadcaster ID → cursor for exactly those channels. */
+  cursors: Record<string, string>;
+}
+
+/**
+ * Builds the next pagination payload using only channels that still have a
+ * cursor. Sending finished, failed, or invalid channels would make Twitch
+ * restart them from their first page and endlessly re-return known clips.
+ */
+export function nextPageRequest(
+  channels: readonly ChannelSearchResult[],
+): NextPageRequest {
+  const inputs: string[] = [];
+  const cursors: Record<string, string> = {};
+
+  for (const channel of channels) {
+    if (!channel.id || !channel.hasMore || !channel.cursor) continue;
+    if (channel.state === "failed" || channel.state === "invalid") continue;
+    if (channel.id in cursors) continue;
+
+    inputs.push(channel.input);
+    cursors[channel.id] = channel.cursor;
+  }
+
+  return { channels: inputs, cursors };
+}

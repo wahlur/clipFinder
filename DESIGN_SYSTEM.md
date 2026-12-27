@@ -4,26 +4,27 @@
 
 ClipFinder is a working tool for finding the moment, cutting it out of the noise, and
 copying the link. The interface is designed like a **late-night broadcast desk crossed
-with a printer’s contact sheet**: warm paper in light mode, warm lamp-black in dark
-mode, signal orange for anything live or actionable, heavy condensed headlines,
+with a printer’s contact sheet**, rendered in **black with bright purple accents**:
+soft violet-charcoal in the default theme, pure black in dark mode, electric violet
+for anything live or actionable, lavender-white type, heavy condensed headlines,
 monospaced index metadata, ruled ledgers, timecode ticks, crop marks, and hard offset
 shadows.
 
 It should feel like a small independent studio’s clip archive — opinionated, tactile,
-and legible — not a generic SaaS dashboard and not a neon “AI” landing page.
+and legible — not a generic SaaS dashboard and not a blurred neon “AI” landing page.
 
 ### Principles
 
 1. **The tool is the hero.** The query builder sits beside the headline, not buried
    below three marketing sections. Search, results, selection, and export are always
    one glance apart.
-2. **Print, not glass.** Solid paper and ink surfaces, 1px rules, solid fills, square
+2. **Print, not glass.** Solid black/violet surfaces, 1px rules, solid fills, square
    corners, and offset print-style shadows replace translucency, blur, and gradients.
 3. **Type does the decoration.** Anton (display) + Archivo (UI/body) + IBM Plex Mono
    (metadata) create hierarchy without illustration or effects.
-4. **Signal orange means action or live state.** Orange is reserved for primary CTAs,
-   the live tally, active selection markers, focus, and the export count. It is never
-   used as a decorative wash.
+4. **Bright purple means action or live state.** Violet is reserved for primary CTAs,
+   the live tally, active chips, selection markers, rank badges, focus, and offset
+   print shadows. It is never used as a low-contrast wash behind body copy.
 5. **Metadata is visible.** Channel, creator, duration, views, dates, counts, and
    feed status are set in mono uppercase like a slate or tape label.
 6. **Deliberate motion only.** Short rise/fade entrances, a blinking tally, and hover
@@ -36,69 +37,70 @@ and legible — not a generic SaaS dashboard and not a neon “AI” landing pag
 - Rotating conic “border beams”, shimmer sweeps, and infinite marquees.
 - Rounded pill buttons/chips, oversized rounded cards, and soft drop-shadow blobs.
 - Serif italic hero clichés, emoji icons, and generic three-feature marketing cards.
-- Purple “Twitch-like” neon palettes.
+- Low-contrast gray-on-gray monotony, rainbow accents, and blurry neon glow halos.
 
 ## 2. Color system
 
 All colors are CSS custom properties in `src/app/globals.css`, exposed to Tailwind via
 `@theme inline` as `--color-*`. Dark mode is toggled by `.dark` on `<html>`.
 
-### Light — “warm paper”
+### Light / default — “soft black”
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--cf-background` | `#EFE9DC` | Warm bone page paper |
-| `--cf-surface` | `#FAF6EC` | Cards, console, panels |
-| `--cf-surface-2` | `#E8E0CF` | Hover / folded paper |
-| `--cf-surface-3` | `#D9CFBA` | Inputs, thumbnail wells, skeleton base |
-| `--cf-border` | `#C4B8A2` | Hairline rules |
-| `--cf-border-strong` | `#8B7D66` | Control borders |
-| `--cf-foreground` | `#19150F` | Ink text, borders, inverted fills |
-| `--cf-muted` | `#635A4D` | Secondary copy (5.6:1 on bg, 6.3:1 on surface) |
-| `--cf-muted-strong` | `#3A3329` | Emphasised metadata |
-| `--cf-accent` | `#BD2C09` | Orange text/icons on paper (4.9:1 on bg) |
-| `--cf-accent-strong` | `#962207` | Accent hover |
-| `--cf-accent-soft` | `#F8DCCF` | Pale orange block highlight |
-| `--cf-accent-fill` | `#FF5A1F` | Signal orange fills (live tally, CTA, selection) |
-| `--cf-accent-fill-fg` | `#1A0D05` | Text/icons on signal orange (6:1) |
-| `--cf-danger` | `#B42318` | Validation errors (6.1:1 on surface) |
-| `--cf-warning` | `#9A4A06` | Notice icons |
-| `--cf-live` | `#FF5A1F` | Live tally (alias of signal fill) |
+| `--cf-background` | `#0B0812` | Soft violet-charcoal page |
+| `--cf-surface` | `#130F1D` | Cards, console, panels |
+| `--cf-surface-2` | `#1B1529` | Hover / raised cells |
+| `--cf-surface-3` | `#261D38` | Inputs, thumbnail wells, skeleton base |
+| `--cf-border` | `#362B4D` | Hairline rules |
+| `--cf-border-strong` | `#7C63B0` | Control borders |
+| `--cf-foreground` | `#F7F2FF` | Lavender-white text, rules, inverted fills |
+| `--cf-muted` | `#B3A7CC` | Secondary copy (8.8:1 on bg, 8.4:1 on surface) |
+| `--cf-muted-strong` | `#D9D0EC` | Emphasised metadata |
+| `--cf-accent` | `#C28DFF` | Bright purple text/icons (7.7:1 on surface) |
+| `--cf-accent-strong` | `#D8B4FE` | Accent hover / borders |
+| `--cf-accent-soft` | `#2A1745` | Deep violet block highlight |
+| `--cf-accent-fill` | `#B45CFF` | Bright purple fills (live tally, CTA, active chips, selection) |
+| `--cf-accent-fill-fg` | `#0C0515` | Near-black text/icons on bright purple (5.6:1) |
+| `--cf-danger` | `#FF8FA3` | Validation errors |
+| `--cf-warning` | `#F2C17D` | Notice icons |
+| `--cf-live` | `#B45CFF` | Live tally (alias of signal fill) |
 
-### Dark — “lamp black”
+### Dark — “pure black”
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--cf-background` | `#0D0B08` | Warm black page |
-| `--cf-surface` | `#15120D` | Panels and cards |
-| `--cf-surface-2` | `#1D1912` | Hover / raised paper |
-| `--cf-surface-3` | `#2B251B` | Inputs, wells |
-| `--cf-border` | `#3B3327` | Hairlines |
-| `--cf-border-strong` | `#76664C` | Control borders |
-| `--cf-foreground` | `#F3ECDD` | Warm ivory ink |
-| `--cf-muted` | `#A89D8A` | Secondary copy (7.0:1+ on bg/surface) |
-| `--cf-muted-strong` | `#D4C9B5` | Emphasised metadata |
-| `--cf-accent` | `#FF7A45` | Orange text/icons (7.2:1+) |
-| `--cf-accent-strong` | `#FFA07A` | Accent hover |
-| `--cf-accent-soft` | `#3B1B0E` | Dark orange block highlight |
-| `--cf-accent-fill` | `#FF5A1F` | Signal orange fills |
-| `--cf-accent-fill-fg` | `#140C06` | Text on signal orange |
-| `--cf-danger` | `#FF7B6B` | Validation errors |
-| `--cf-warning` | `#E8A15C` | Notice icons |
+| `--cf-background` | `#030207` | Pure violet-black page |
+| `--cf-surface` | `#090611` | Panels and cards |
+| `--cf-surface-2` | `#0F0A1A` | Hover / raised cells |
+| `--cf-surface-3` | `#171024` | Inputs, wells |
+| `--cf-border` | `#281D3D` | Hairlines |
+| `--cf-border-strong` | `#7657B3` | Control borders |
+| `--cf-foreground` | `#FAF7FF` | Lavender-white text |
+| `--cf-muted` | `#B3A6CC` | Secondary copy (9.1:1 on bg, 8.8:1 on surface) |
+| `--cf-muted-strong` | `#DDD3F0` | Emphasised metadata |
+| `--cf-accent` | `#CF9BFF` | Brighter purple text/icons (9.4:1 on surface) |
+| `--cf-accent-strong` | `#E4C7FF` | Accent hover / borders |
+| `--cf-accent-soft` | `#241238` | Deep violet block highlight |
+| `--cf-accent-fill` | `#B564FF` | Bright purple fills |
+| `--cf-accent-fill-fg` | `#090312` | Text on bright purple (6.0:1) |
+| `--cf-danger` | `#FF8FA3` | Validation errors |
+| `--cf-warning` | `#F2C17D` | Notice icons |
 
 Shared tokens:
 
-- `--cf-hard-shadow`: `#FF5A1F` (offset print shadow on console, cards, viewer).
-- `--cf-dot`: subtle halftone dot texture on the page (≈5% ink/ivory).
-- `--cf-hatch`: diagonal hatch line for skeleton/stamp surfaces.
-- `--cf-eq-1..5`: equalizer meter bars use `--cf-accent-fill` and `--cf-foreground`.
-- Theme metadata (`<meta name="theme-color">`) matches `#EFE9DC` / `#0D0B08`.
+- `--cf-hard-shadow`: `#B45CFF` / `#B564FF` (offset print shadow on console, cards,
+  week/channel headers, viewer, selection tray).
+- `--cf-dot`: subtle halftone dot texture on the page (purple-tinted 7–8%).
+- `--cf-hatch`: violet diagonal hatch for skeleton/stamp surfaces.
+- `--cf-eq-1..5`: equalizer meter bars use `--cf-accent-fill`.
+- Theme metadata (`<meta name="theme-color">`) matches `#0B0812` / `#030207`.
 
 ### Contrast rules
 
-- Body ink on paper: 15:1+. Body ivory on black: 16.7:1+.
-- Muted copy: 5.6:1+ light, 7.0:1+ dark.
-- Orange text (`--cf-accent`) only on paper/surface tokens, never on orange fill.
+- Lavender-white on soft black: 18:1+. Lavender-white on pure black: 19.5:1+.
+- Muted copy: 8.8:1+ soft black, 9.1:1+ pure black.
+- Bright purple text (`--cf-accent`) only on dark/surface tokens, never on purple fill.
 - Text on `--cf-accent-fill` must use `--cf-accent-fill-fg`.
 - Do not put muted text on `surface-3`.
 
@@ -116,7 +118,7 @@ Rules:
 
 - Display headings are uppercase Anton and never letter-spaced positively.
 - Eyebrow labels: mono 10px, weight 600, tracking 0.16em, uppercase, usually prefixed
-  with a small orange square or `[ 01 ]` index.
+  with a small bright-purple square or `[ 01 ]` index.
 - Buttons: Archivo 600 at 12–14px; small utility buttons may use mono uppercase 10px.
 - Numbers (counts, durations, views): always `font-variant-numeric: tabular-nums`.
 - Body copy max width 46–62ch; no center-aligned paragraphs.
@@ -142,8 +144,9 @@ Rules:
 
 ### Masthead (`Header`)
 
-- Sticky, solid page color, 64px tall, 3px signal-orange top bar, 1px ink bottom rule.
-- Left: orange square clapperboard tile with offset shadow + Anton “CLIPFINDER”
+- Sticky, solid page color, 68px tall, 3px bright-purple top bar, 1px lavender bottom
+  rule.
+- Left: bright-purple square clapperboard tile with offset shadow + Anton “CLIPFINDER”
   wordmark + mono subline “TWITCH CLIP INDEX / DESK 01”.
 - Right: optional live tally text (`HELIX LIVE`, mono, lg+), rectangular primary CTA
   “Search clips”, square `ThemeToggle`. No navigation links.
@@ -151,17 +154,19 @@ Rules:
 ### Hero + Query console (`SearchPanel`)
 
 - Full-width top microbar: `[ 01 — CLIP DESK ]` left, `HELIX FEED / UTC` right.
-- Left column: orange eyebrow; 3-line Anton headline:
-  `EVERY CLIP.` / outlined `ONE CLEAN` / `SEARCH.` with orange period; body copy;
+- Left column: bright-purple eyebrow; 3-line Anton headline:
+  `EVERY CLIP.` / outlined `ONE CLEAN` / `SEARCH.` with bright-purple period; body copy;
   three-column ruled feature strip (`01 / 9 CHANNELS`, `02 / NO LOGIN`,
   `03 / BATCH SELECTION`); mono process line `A / ADD CHANNELS · B / PICK A WINDOW ·
   C / CUT & COPY`.
-- Right column: **query console** — 1px ink border, paper surface, 6px offset orange
-  shadow, black header band with white mono title and live status. Inside:
+- Right column: **query console** - 1px lavender/foreground border, dark surface, 6px
+  offset bright-purple shadow, inverted light header band with dark mono title and
+  purple live icon. Inside:
   `01 / CHANNELS` (9-square capacity meter, flat inputs, square remove buttons,
   dashed “Add channel” button) and `02 / DATE RANGE` (segmented rectangular presets,
-  flat date inputs, “NO LIMIT” tag). Footer: helper copy + full-width orange
-  “Search clips” button.
+  flat date inputs, "NO LIMIT" tag). Active chips use bright-purple fill with
+  near-black text. Footer: helper copy + full-width bright-purple “Search clips”
+  button.
 - Below hero: **dataset slate** — bordered 4-cell spec table (Channels, Source, Window,
   Mode) with a live header row and a note row with animated equalizer meter. Replaces
   the old floating “Dataset” card.
@@ -182,57 +187,65 @@ Rules:
 - Filter panel: flat ink-bordered panel; mono header; channel filters are rectangular
   `cf-chip` toggles; selection buttons are rectangular secondary `cf-btn`; selected
   count at right; helper copy below.
-- Live data note: flat bordered strip with orange left rule and mono `LIVE DATA` label.
-- Empty/failed states: ink-bordered paper panel with a huge ghost index numeral on the
-  right, mono tag, Anton headline, left-aligned copy, and an action button.
+- Live data note: flat bordered strip with purple left rule and mono `LIVE DATA` label.
+- Empty/failed states: foreground-bordered dark panel with a huge ghost index numeral
+  on the right, mono tag, Anton headline, left-aligned copy, and an action button.
 
 ### Weekly top clips (`ClipGrid` week mode)
 
 - Weeks are Monday–Sunday UTC buckets, newest week first. Headers match channel
-  headers but swap the inverted index block for an orange index block, overline
+  headers but swap the inverted index block for a bright-purple index block, overline
   `Week`, a date-range title such as `January 5–11` (or `December 29, 2025 –
   January 4, 2026`), and a right-hand mono stat (`N clips / top 1.2M views`).
 - Clips inside each week are ordered by view count descending (newest tiebreak)
-  and carry a small orange `#1`, `#2`, … rank badge beside the view count.
+  and carry a small bright-purple `#1`, `#2`, … rank badge beside the view count.
 - Collapse uses the same `aria-expanded`/`aria-controls` pattern and stable
   `week:YYYY-MM-DD` keys. Unusable timestamps fall into a trailing `Unknown date`
   group. Header buttons carry a UTC calendar-week tooltip.
 
 ### Clip card (`ClipCard`)
 
-- Contact-sheet cell: 1px `border-strong` border, paper surface, zero radius.
+- Contact-sheet cell: 1px `border-strong` border, dark surface, zero radius.
 - Thumbnail: 16:9, lazy `<img>`, subtle scale (1.04) on hover; center play button is a
-  square signal-orange tile that appears on hover/focus.
+  square bright-purple tile that appears on hover/focus.
 - Top-left selection checkbox: 28px dark square with white border; checked state is
-  signal orange with dark check. Selected card gains orange border, offset orange
-  shadow, and a small “SELECTED” tape label on the thumbnail.
+  bright purple with near-black check. Selected card gains purple border, offset
+  purple shadow, and a small “SELECTED” tape label on the thumbnail.
 - Top-right/bottom-right overlays: mono duration tab on a black chip.
 - Body: mono channel/date line, bold two-line title, mono creator line, ruled footer
   with view count and `OPEN CLIP ↗`. Hover lifts the card by 2px and applies a 4px
-  orange offset shadow.
+  bright-purple offset shadow.
 
 ### Channel grouping (`ClipGrid`)
 
-- Group header is a full-width bordered channel ledger row: chevron, inverted square
-  index (`01`), mono “CHANNEL” caption, bold channel name, mono `N shown` box.
+- Group header is a full-width bordered channel ledger row: chevron, bright-purple
+  square index (`01`), mono “CHANNEL” caption, bold channel name, mono `N shown` box.
 - Collapsed group shows a dashed bordered hidden-clips note.
-- Grid footer: ruled `Load more clips` secondary button (or “No further pages”
-  caption) + mono “Showing X of Y filtered clips”.
+- Grid footer: ruled `Load more clips` secondary button and `Load all clips` primary
+  button (or “No further pages” caption) + mono “Showing X of Y filtered clips”.
+- **Load all clips** repeats the next-page request until healthy cursors run out,
+  requesting only channels that still have a cursor. While running it becomes a
+  disabled `Loading all clips…` control with a `Stop` button and a live status line
+  (`Loading all clips… N loaded so far.`). On finish it announces loaded totals,
+  reveals every loaded clip, skips failed/invalid channels, stops on a no-progress
+  page, and enforces a 25-page safety cap per click. `Load more clips` and `Stop`
+  remain 40px square/rectangular buttons in the same footer cluster.
 
 ### Export tray (`SelectionBar`)
 
-- Fixed bottom, solid surface, 2px ink top border, subtle upward shadow. Not floating,
-  not translucent.
-- Left: orange square count tile, bold “N clip(s) selected / M loaded”, helper copy,
-  and an `aria-live` notice line (or mono reminder).
+- Fixed bottom, solid surface, 2px lavender top border, subtle upward shadow. Not
+  floating, not translucent.
+- Left: bright-purple square count tile, bold “N clip(s) selected / M loaded”, helper
+  copy, and an `aria-live` notice line (or mono reminder).
 - Right: rectangular primary “Copy selected URLs”, secondary “Copy all loaded URLs”,
   and square clear button. 40px+ targets.
 
 ### Clip viewer (`ClipPlayer`)
 
-- Solid dark scrim, zero radius paper modal, 1px ink border, 8px offset orange shadow.
-- Header band with orange play tile, mono `CLIP VIEWER` label, channel/creator line,
-  and square close button.
+- Solid dark scrim, zero radius dark modal, 1px lavender border, 8px offset purple
+  shadow.
+- Header band with bright-purple play tile, mono `CLIP VIEWER` label, channel/creator
+  line, and square close button.
 - 16:9 Twitch embed or fallback panel; body with bold title and bordered 5-cell data
   grid (Channel, Creator, Views, Duration, Created).
 - Footer: selected/unselected helper copy, primary Select clip / Selected button
@@ -240,15 +253,15 @@ Rules:
 
 ### Theme toggle
 
-- 36px square, 1px border, surface fill; hover inverts to ink background/paper icon.
+- 36px square, 1px border, surface fill; hover fills bright purple with dark icon.
   Sun/Moon icons via `dark:` CSS; `aria-label` and `title` swap after hydration.
   Inline pre-paint script keeps theme flash-free.
 
 ### Footer
 
-- 2px ink top border, paper surface. Left: mono kicker, large Anton
-  “FIND THE CUT.”, short copy. Right: decorative CSS barcode, mono link row. Bottom
-  microbar: “NO DOWNLOAD. URLS ONLY.” / “DESK 01 / 2026”.
+- 2px lavender top border, dark surface. Left: mono kicker, large Anton
+  “FIND THE CUT.”, short copy. Right: bright-purple decorative CSS barcode, mono link
+  row. Bottom microbar: “NO DOWNLOAD. URLS ONLY.” / “DESK 01 / 2026”.
 
 ## 6. Motion
 
@@ -276,7 +289,8 @@ elements, and smooth scrolling.
   1 column; export tray wraps into two rows with full-width action buttons; viewer
   fills viewport with 12px inset and internal scroll.
 - Header never wraps or overflows; theme toggle remains top-right; all controls remain
-  keyboard reachable with 2px accent/ink focus outlines; minimum touch target 36–44px.
+  keyboard reachable with 2px bright-purple/lavender focus outlines; minimum touch
+  target 36–44px.
 
 ## 8. Content & voice
 
@@ -293,7 +307,7 @@ elements, and smooth scrolling.
 
 - Minimum AA contrast for all text; measured pairs are documented above.
 - Focus-visible: 2px solid `--color-accent`, 2px offset (`--color-foreground` on
-  orange fills so the ring stays visible against orange).
+  bright-purple fills/active chips so the ring stays visible against purple).
 - Native controls for inputs, select, checkboxes, and buttons; `sr-only` labels kept.
 - Toggle button has dynamic `aria-label` + `title`; theme applies before paint.
 - Selection checkbox is wrapped in a label and retains `aria-label`; group headers use
@@ -312,7 +326,8 @@ elements, and smooth scrolling.
 | Theme constants/storage/init script | `src/lib/theme/theme.ts` |
 | Masthead, theme toggle, footer | `src/components/layout/Header.tsx`, `src/components/theme/ThemeToggle.tsx`, `src/components/layout/Footer.tsx` |
 | Hero, query console, dataset slate | `src/components/search/SearchPanel.tsx`, `ChannelList.tsx`, `ChannelInput.tsx`, `DateRangePicker.tsx` |
-| Results orchestration & states | `src/components/ClipExplorer.tsx` |
+| Results orchestration, load-all UI/states | `src/components/ClipExplorer.tsx` |
+| Load-all pagination loop | `src/lib/clips/load-all.ts`, `src/lib/clips/session.ts` |
 | Sort/group, filters, grid, cards, skeleton | `src/components/clips/ClipSort.tsx`, `ClipFilters.tsx`, `ClipGrid.tsx`, `ClipCard.tsx`, `ClipSkeleton.tsx` |
 | Export tray | `src/components/clips/SelectionBar.tsx` |
 | Clip viewer | `src/components/clips/ClipPlayer.tsx` |

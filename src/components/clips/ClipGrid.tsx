@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useMemo } from "react";
-import { ChevronDown, Loader2 } from "lucide-react";
+import { ChevronDown, ChevronsDown, Loader2, X } from "lucide-react";
 import type { Clip } from "@/types/clip";
 import { groupClipsByBroadcaster, groupClipsByWeek } from "@/utils/clips";
 import { formatViews } from "@/utils/dates";
@@ -19,6 +19,7 @@ interface ClipGridProps {
   selectedIds: ReadonlySet<string>;
   loading: boolean;
   loadingMore: boolean;
+  loadingAll: boolean;
   remoteHasMore: boolean;
   visibleCount: number;
   totalCount: number;
@@ -26,6 +27,8 @@ interface ClipGridProps {
   onOpen: (clip: Clip) => void;
   onToggleGroup: (key: string) => void;
   onLoadMore: () => void;
+  onLoadAll: () => void;
+  onStopLoadAll: () => void;
 }
 
 function ClipGridComponent({
@@ -36,6 +39,7 @@ function ClipGridComponent({
   selectedIds,
   loading,
   loadingMore,
+  loadingAll,
   remoteHasMore,
   visibleCount,
   totalCount,
@@ -43,6 +47,8 @@ function ClipGridComponent({
   onOpen,
   onToggleGroup,
   onLoadMore,
+  onLoadAll,
+  onStopLoadAll,
 }: ClipGridProps) {
   // Grouping is only recomputed when the displayed clips or the mode change,
   // not on every selection or parent render.
@@ -181,7 +187,7 @@ function ClipGridComponent({
                       }`}
                       aria-hidden="true"
                     />
-                    <span className="flex size-7 shrink-0 items-center justify-center bg-foreground font-mono text-[10px] font-semibold text-background">
+                    <span className="flex size-7 shrink-0 items-center justify-center border border-foreground bg-accent-fill font-mono text-[10px] font-semibold text-accent-fill-fg">
                       {String(index + 1).padStart(2, "0")}
                     </span>
                     <span className="min-w-0 flex-1">
@@ -222,24 +228,56 @@ function ClipGridComponent({
 
       <div className="mt-8 flex flex-col items-center gap-3 border-t border-foreground pt-5">
         {hasMore ? (
-          <button
-            type="button"
-            onClick={onLoadMore}
-            disabled={loadingMore}
-            className="cf-btn cf-btn-secondary h-10 px-5 text-xs"
-          >
-            {loadingMore ? (
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={onLoadMore}
+              disabled={loadingMore || loadingAll}
+              className="cf-btn cf-btn-secondary h-10 px-5 text-xs"
+            >
+              {loadingMore ? (
+                <>
+                  <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                  Loading more clips…
+                </>
+              ) : (
+                <>
+                  Load more clips
+                  <ChevronDown className="size-3.5" aria-hidden="true" />
+                </>
+              )}
+            </button>
+            {loadingAll ? (
               <>
-                <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-                Loading more clips…
+                <button
+                  type="button"
+                  disabled
+                  className="cf-btn cf-btn-primary h-10 px-5 text-xs disabled:opacity-80"
+                >
+                  <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                  Loading all clips…
+                </button>
+                <button
+                  type="button"
+                  onClick={onStopLoadAll}
+                  className="cf-btn cf-btn-secondary h-10 px-4 text-xs"
+                >
+                  <X className="size-3.5" aria-hidden="true" />
+                  Stop
+                </button>
               </>
             ) : (
-              <>
-                Load more clips
-                <ChevronDown className="size-3.5" aria-hidden="true" />
-              </>
+              <button
+                type="button"
+                onClick={onLoadAll}
+                disabled={loadingMore}
+                className="cf-btn cf-btn-primary h-10 px-5 text-xs"
+              >
+                <ChevronsDown className="size-3.5" aria-hidden="true" />
+                Load all clips
+              </button>
             )}
-          </button>
+          </div>
         ) : (
           <p className="font-mono text-[9px] font-medium uppercase tracking-[0.12em] text-muted">
             No further pages reported by Twitch for this search
