@@ -163,10 +163,21 @@ Rules:
   offset bright-purple shadow, inverted light header band with dark mono title and
   purple live icon. Inside:
   `01 / CHANNELS` (9-square capacity meter, flat inputs, square remove buttons,
-  dashed “Add channel” button) and `02 / DATE RANGE` (segmented rectangular presets,
-  flat date inputs, "NO LIMIT" tag). Active chips use bright-purple fill with
-  near-black text. Footer: helper copy + full-width bright-purple “Search clips”
-  button.
+  dashed "Add channel" button) and `02 / DATE RANGE` (segmented rectangular presets,
+  one `Start — End` trigger box, "NO LIMIT" tag). Active chips use bright-purple
+  fill with near-black text.
+- **Date range calendar popover:** the single trigger box shows mono `START — END`
+  over the formatted range (e.g. `Dec 21, 2026 – Dec 27, 2026`). Opening it reveals a
+  bordered surface popover (`6px` bright-purple offset shadow) with previous/next
+  month buttons, month and year selects, Monday-first weekday header, and a fixed
+  6×7 grid of day buttons. Click a first date to set the draft start (purple selected
+  cell; helper changes to `Pick an end date`), then click a second date to set the
+  sorted range and close the popover. Days between endpoints use `accent-soft`;
+  endpoints use `accent-fill` with dark text; today has a purple border; a `Today`
+  action jumps the view to the current month. Escape, outside click, and blur close
+  the popover; Escape/selection return focus to the trigger. The popover scrolls into
+  view on open and fits inside the 390px viewport.
+- Footer of console: helper copy + full-width bright-purple “Search clips” button.
 - Below hero: **dataset slate** — bordered 4-cell spec table (Channels, Source, Window,
   Mode) with a live header row and a note row with animated equalizer meter. Replaces
   the old floating “Dataset” card.
@@ -326,6 +337,7 @@ elements, and smooth scrolling.
 | Theme constants/storage/init script | `src/lib/theme/theme.ts` |
 | Masthead, theme toggle, footer | `src/components/layout/Header.tsx`, `src/components/theme/ThemeToggle.tsx`, `src/components/layout/Footer.tsx` |
 | Hero, query console, dataset slate | `src/components/search/SearchPanel.tsx`, `ChannelList.tsx`, `ChannelInput.tsx`, `DateRangePicker.tsx` |
+| Date range calendar helpers | `src/utils/datePicker.ts` |
 | Results orchestration, load-all UI/states | `src/components/ClipExplorer.tsx` |
 | Load-all pagination loop | `src/lib/clips/load-all.ts`, `src/lib/clips/session.ts` |
 | Sort/group, filters, grid, cards, skeleton | `src/components/clips/ClipSort.tsx`, `ClipFilters.tsx`, `ClipGrid.tsx`, `ClipCard.tsx`, `ClipSkeleton.tsx` |

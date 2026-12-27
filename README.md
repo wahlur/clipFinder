@@ -27,10 +27,14 @@ Implemented:
 - **Live channel resolution** through Helix Get Users, batched and deduplicated.
 - **Live clip retrieval** through Helix Get Clips with `broadcaster_id`,
   `started_at`, `ended_at`, `first`, and `after`.
-- **Date presets**: last 24 hours, 7 days, 30 days, 90 days, and custom. Custom
-  ranges can span any length and validate that the end date is not earlier than
-  the start date. Outbound bounds are UTC ISO 8601; a date-only end bound
-  includes the whole final calendar day.
+- **Date presets**: last 24 hours, 7 days, 30 days, 90 days, and custom. The
+  range itself lives in one `Start — End` box that opens a Monday-first calendar
+  popover: click the first date, then the second date in the same calendar
+  (reverse picks are sorted chronologically), with month/year selects, previous /
+  next month, leap-day handling, a Today jump, keyboard Escape close, and outside
+  click close. Custom ranges can span any length and validate that the end date
+  is not earlier than the start date. Outbound bounds are UTC ISO 8601; a
+  date-only end bound includes the whole final calendar day.
 - **Multi-channel combination** with all selected channels fetched in parallel
   (up to nine). Successful channels are preserved when another channel is
   invalid or fails.
@@ -442,6 +446,8 @@ The suite covers:
 - load-all pagination: multi-page cursor exhaustion, pending-channel-only
   requests, failure/invalid skipping, no-progress stop, page-limit stop, and
   pre-aborted signals;
+- date-range picker helpers: Monday-first month grid, leap-year February,
+  month/year boundary shifting, reverse-pick ordering, and trigger formatting;
 - channel filtering by broadcaster ID, including empty, failed, and invalid
   channels, plus per-channel summaries;
 - channel grouping by broadcaster ID, name fallback, and collapse state, weekly
