@@ -52,8 +52,12 @@ Implemented:
   failed, and still-paginating channels, with a retry path.
 - **Clip discovery UI** with loading skeletons, empty states, and clear
   live-data labelling.
+- **Sticky search parameters**: on desktop, the channel and date-range controls
+  stay pinned in a left rail while clip results scroll beside them. The rail
+  scrolls internally if needed and stays clear of the bottom tray.
 - **Grid**: thumbnail-only cards (no hover previews, autoplay, or video players
-  inside the grid), responsive from 1 column on phones to 4 on wide desktops.
+  inside the grid), responsive from 1 column on phones to 3 in the results column
+  on wide desktops.
 - **Toolbar**: all nine sorts (most viewed by default on each new search, top
   clips by week, newest/oldest, most/least viewed, channel A–Z/Z–A, clip creator
   A–Z/Z–A), optional grouping by channel, and per-channel filters. Sorting,
@@ -93,7 +97,10 @@ Implemented:
   that produced the current results rather than the live date form.
 - **Clip viewer** that opens only on click and loads the Twitch player iframe at
   that point. A link to the clip on Twitch is always available.
-- **Clipboard URL export** in the selection toolbar:
+- **Split bottom tray**: one side shows the selected-clip count, copy actions,
+  and clear button; the other side holds **Load more clips** and **Load all
+  clips** with their loading, progress, and Stop states.
+- **Clipboard URL export** in the selection side of the bottom tray:
   - **Copy selected URLs** is disabled until at least one clip is selected.
   - **Copy all loaded URLs** works without changing the selection.
   - Unique standard Twitch clip URLs are written one per line, with no blank

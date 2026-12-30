@@ -266,7 +266,7 @@ export function DateRangePicker({
             role="dialog"
             aria-label="Choose date range"
             tabIndex={-1}
-            className="animate-enter absolute left-0 top-full z-50 mt-2 w-full rounded-xl border border-border-strong bg-surface p-4 shadow-[0_16px_40px_rgb(0_0_0_/_0.45)] outline-none sm:w-[360px]"
+            className="animate-enter absolute left-0 top-full z-50 mt-2 w-full rounded-xl border border-border-strong bg-surface p-4 shadow-[0_16px_40px_rgb(0_0_0_/_0.45)] outline-none"
           >
             <div className="flex items-center justify-between gap-2">
               <button

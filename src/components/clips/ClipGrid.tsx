@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useMemo } from "react";
-import { ChevronDown, ChevronsDown, Loader2, X } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import type { Clip } from "@/types/clip";
 import { groupClipsByBroadcaster, groupClipsByWeek } from "@/utils/clips";
 import { formatViews } from "@/utils/dates";
@@ -9,7 +9,7 @@ import { ClipCard } from "./ClipCard";
 import { ClipGridSkeleton } from "./ClipSkeleton";
 
 const GRID_CLASS =
-  "grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:gap-5 xl:grid-cols-4";
+  "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3";
 
 interface ClipGridProps {
   clips: Clip[];
@@ -18,17 +18,12 @@ interface ClipGridProps {
   collapsedGroups: ReadonlySet<string>;
   selectedIds: ReadonlySet<string>;
   loading: boolean;
-  loadingMore: boolean;
-  loadingAll: boolean;
   remoteHasMore: boolean;
   visibleCount: number;
   totalCount: number;
   onToggle: (id: string) => void;
   onOpen: (clip: Clip) => void;
   onToggleGroup: (key: string) => void;
-  onLoadMore: () => void;
-  onLoadAll: () => void;
-  onStopLoadAll: () => void;
 }
 
 function ClipGridComponent({
@@ -38,17 +33,12 @@ function ClipGridComponent({
   collapsedGroups,
   selectedIds,
   loading,
-  loadingMore,
-  loadingAll,
   remoteHasMore,
   visibleCount,
   totalCount,
   onToggle,
   onOpen,
   onToggleGroup,
-  onLoadMore,
-  onLoadAll,
-  onStopLoadAll,
 }: ClipGridProps) {
   const groups = useMemo(
     () =>
@@ -217,63 +207,12 @@ function ClipGridComponent({
         </div>
       )}
 
-      <div className="mt-10 flex flex-col items-center gap-3 border-t border-border pt-6">
-        {hasMore ? (
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <button
-              type="button"
-              onClick={onLoadMore}
-              disabled={loadingMore || loadingAll}
-              className="cf-btn cf-btn-secondary h-10 px-4 text-[13px]"
-            >
-              {loadingMore ? (
-                <>
-                  <Loader2 className="animate-spin" aria-hidden="true" />
-                  Loading more clips…
-                </>
-              ) : (
-                <>
-                  Load more clips
-                  <ChevronDown aria-hidden="true" />
-                </>
-              )}
-            </button>
-            {loadingAll ? (
-              <>
-                <button
-                  type="button"
-                  disabled
-                  className="cf-btn cf-btn-primary h-10 px-4 text-[13px] disabled:opacity-80"
-                >
-                  <Loader2 className="animate-spin" aria-hidden="true" />
-                  Loading all clips…
-                </button>
-                <button
-                  type="button"
-                  onClick={onStopLoadAll}
-                  className="cf-btn cf-btn-secondary h-10 px-4 text-[13px]"
-                >
-                  <X aria-hidden="true" />
-                  Stop
-                </button>
-              </>
-            ) : (
-              <button
-                type="button"
-                onClick={onLoadAll}
-                disabled={loadingMore}
-                className="cf-btn cf-btn-primary h-10 px-4 text-[13px]"
-              >
-                <ChevronsDown aria-hidden="true" />
-                Load all clips
-              </button>
-            )}
-          </div>
-        ) : (
+      <div className="mt-10 flex flex-col items-center gap-2 border-t border-border pt-6">
+        {!hasMore ? (
           <p className="text-xs text-muted">
             No further pages reported by Twitch for this search
           </p>
-        )}
+        ) : null}
         <p className="text-xs text-muted" aria-live="polite">
           Showing{" "}
           <span className="font-medium text-foreground tabular-nums">

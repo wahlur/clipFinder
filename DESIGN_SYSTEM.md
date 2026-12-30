@@ -132,9 +132,11 @@ surface; accent-fill ink `#16111F` on `#B79BFF` ≈ 8:1. Theme metadata matches
   layers (`0 16px 40px rgb(0 0 0 / .45)` popover, `0 24px 64px rgb(0 0 0 / .5)` modal,
   `0 -8px 24px rgb(0 0 0 / .18)` bottom tray). No colored offset shadows.
 - Icons: Lucide only, global 16px box, 1.5 stroke, text-role color, 6–8px gap to label.
-- Layout: header 64px; hero split `minmax(0,1fr) 460px` at `lg` with 40–64px gap;
-  dataset/footer rules span full container; results header uses flex between metadata
-  and sort controls; card grid 1/2/3/4 columns at base/sm/md/xl with 16–20px gaps.
+- Layout: header 64px; at `lg+` a sticky left search rail (`340px` at `lg`,
+  `380px` at `xl`) sits beside the hero and results column (`max-w-7xl`, 40px gap);
+  below `lg` the intro, search panel, and results stack in reading order. Dataset/
+  footer rules span the results column; results header uses flex between metadata
+  and sort controls; card grid 1/2/3 columns at base/sm/xl with 16px gaps.
 
 ## Component anatomy
 
@@ -147,25 +149,28 @@ surface; accent-fill ink `#16111F` on `#B79BFF` ≈ 8:1. Theme metadata matches
 
 ### Hero + search panel
 
-- Two-column split: left = small violet tally + “Live Twitch clip search”, headline
-  “Search nine Twitch channels at once”, one concise paragraph, and three quiet
-  capability lines with 16px icons. No feature cards, ruler ticks, process steps, or
-  bracket indexes.
-- Right = one rounded-2xl surface panel: “Search parameters” + static violet live dot
-  “Live Twitch API”; Channels section with quiet `N / 9` counter, flat 40px inputs,
-  compact round remove buttons, secondary “Add channel”; Date range section with
-  presets, single calendar trigger, helper text; footer error alert, helper copy, and
-  full-width 44px violet primary “Search clips”.
-- Below: quiet 4-column definition list (Channels / Source / Window / Mode) separated
-  by a top hairline, then one explanatory sentence. No dataset card chrome, no
-  equalizer.
+- At `lg+`, the search panel is a sticky left rail (`top: 80px`, internal `overflow-y`
+  limited to the viewport minus the tray height via `--cf-selection-bar`) so channel
+  and date controls stay visible while results scroll on the right.
+- Intro (right column, above results): small violet tally + “Live Twitch clip
+  search”, headline “Search nine Twitch channels at once”, one concise paragraph,
+  and three quiet capability lines with 16px icons. No feature cards, ruler ticks,
+  process steps, or bracket indexes. Below `lg` it stacks above the panel.
+- Search rail: one rounded-2xl surface panel: “Search parameters” + static violet
+  live dot “Live Twitch API”; Channels section with quiet `N / 9` counter, flat
+  40px inputs, compact round remove buttons, secondary “Add channel”; Date range
+  section with presets, single calendar trigger, helper text; footer error alert,
+  helper copy, and full-width 44px violet primary “Search clips”. Below the panel:
+  quiet 2-column definition list (Channels / Source / Window / Mode) separated by a
+  top hairline, then one explanatory sentence. No dataset card chrome, no equalizer.
 
 ### Date range calendar
 
 - Presets: 32px chips; active state neutral raised surface + hairline.
 - Trigger: 44px+ rounded-lg field showing muted “Start — End” and formatted range
   (e.g. `Dec 23, 2026 – Dec 29, 2026`) with calendar icon, chevron, hover/focus states.
-- Popover: 360px rounded-xl graphite panel with soft neutral shadow; previous/next
+- Popover: full-width (of the rail) rounded-xl graphite panel with soft neutral shadow
+  and scroll-into-view when opened in the sticky rail; previous/next
   month 36px buttons; month/year selects; Monday-first weekday labels in sentence
   case; 6×7 grid of 40px rounded-lg day buttons. Endpoints violet (`accent-fill`),
   in-between days `accent-soft`, today hairline border. Footer helper “Pick a start
@@ -188,8 +193,8 @@ surface; accent-fill ink `#16111F` on `#B79BFF` ≈ 8:1. Theme metadata matches
 - Empty/failed states: dashed hairline rounded-2xl surface panel, 40px icon circle,
   title 20px/500, 14px body copy, one action (primary for start, secondary for retry/
   adjust/filter reset).
-- Load controls: secondary “Load more clips”, accent-filled “Load all clips”, loading
-  state with spinner + Stop secondary button; quiet mono-free status lines.
+- Grid footer: quiet “Showing X of Y filtered clips” status and end-of-pagination
+  note; load controls live in the bottom export tray.
 
 ### Clip card
 
@@ -214,11 +219,16 @@ surface; accent-fill ink `#16111F` on `#B79BFF` ≈ 8:1. Theme metadata matches
 
 ### Export tray
 
-- Fixed bottom, solid surface, top hairline, soft neutral upward shadow. Left: small
-  violet tally square only when selection > 0, text “N clip(s) selected · M loaded”,
-  helper copy and `aria-live` notice line. Right: 40px accent “Copy selected URLs”,
-  secondary “Copy all loaded URLs”, 40px square clear button. Mobile hides helper/
-  default reminder and stacks action row; 44px bottom padding on results page.
+- Fixed bottom, solid surface, top hairline, soft neutral upward shadow, split into
+  two groups (row with vertical divider at `xl`, stacked above). Selection side:
+  small violet tally square only when selection > 0, text “N clip(s) selected · M
+  loaded”, helper copy and `aria-live` notice line; 40px accent “Copy selected
+  URLs”, secondary “Copy all loaded URLs”, 40px square clear button. Load side:
+  secondary 40px “Load more clips” and “Load all clips”, loading spinner/status, and
+  Stop button when loading all; “All clips loaded” when no pages remain. Mobile
+  hides helper/default reminder and stacks both rows; results get extra bottom
+  padding for the tray, and `--cf-selection-bar` is measured via ResizeObserver to
+  keep the sticky rail clear.
 
 ### Clip viewer
 
@@ -254,15 +264,16 @@ surface; accent-fill ink `#16111F` on `#B79BFF` ≈ 8:1. Theme metadata matches
 
 ## Responsive
 
-- 1440/1280: 1280px container, 32px gutters, two-column hero (460px search panel),
-  4-column card grid.
-- 1024: two-column hero, 3-column grid; headline clamps via `text-[2.65rem]
-  sm:text-[3.4rem] lg:text-[4.25rem]`, 13ch max so words wrap cleanly.
-- 768: hero stacks; panel full width; 2-column grid; header CTA compact.
+- 1440/1280: 1280px container, 32px gutters, sticky 380px search rail beside intro
+  and results; 3-column card grid in the results column; single-row split tray.
+- 1024: sticky 340px search rail beside results; 2-column card grid; two-row split
+  tray; headline clamps via `text-[2.65rem] sm:text-[3.4rem] lg:text-[3.6rem]
+  xl:text-[4.25rem]`, 13ch max so words wrap cleanly.
+- 768: intro, search panel, and results stack; 2-column grid; header CTA compact.
 - 390: single column; header 64px with 36px CTA/toggle; hero 42px headline; panel
-  cards 20px padding; filter/date chips wrap; calendar popover fits 324px inside page;
-  export tray hugs bottom with stacked action row (desktop-like buttons hidden helper
-  copy); viewer fills width with 16px inset and internal scroll.
+  cards 20px padding; filter/date chips wrap; calendar popover fits the rail width;
+  export tray hugs bottom with stacked selection and load rows; viewer fills width
+  with 16px inset and internal scroll.
 - No horizontal overflow at 1440/1280/768/390; toggle stays inside viewport; inputs
   40px height, primary controls 40–44px.
 

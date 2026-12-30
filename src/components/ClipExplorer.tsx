@@ -35,7 +35,7 @@ import {
   toggleCollapsedGroup,
 } from "@/utils/clips";
 import { extractUsername, validateDateRange, validateUsername } from "@/utils/validation";
-import { SearchPanel } from "@/components/search/SearchPanel";
+import { SearchIntro, SearchPanel } from "@/components/search/SearchPanel";
 import { ClipSort } from "@/components/clips/ClipSort";
 import { ClipFilters } from "@/components/clips/ClipFilters";
 import { ClipGrid } from "@/components/clips/ClipGrid";
@@ -106,6 +106,36 @@ export function ClipExplorer() {
   const loadMoreController = useRef<AbortController | null>(null);
   const loadAllRunRef = useRef(0);
   const resultsRef = useRef<HTMLElement | null>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const bar = root.querySelector<HTMLElement>("[data-selection-bar]");
+    if (!bar) {
+      root.style.removeProperty("--cf-selection-bar");
+      return;
+    }
+
+    const updateBarHeight = () => {
+      root.style.setProperty(
+        "--cf-selection-bar",
+        `${Math.round(bar.getBoundingClientRect().height)}px`,
+      );
+    };
+
+    updateBarHeight();
+    const observer = new ResizeObserver(updateBarHeight);
+    observer.observe(bar);
+    window.addEventListener("resize", updateBarHeight);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updateBarHeight);
+      root.style.removeProperty("--cf-selection-bar");
+    };
+  }, [session.clips.length]);
 
   useEffect(() => {
     return () => {
@@ -657,35 +687,43 @@ export function ClipExplorer() {
       : null;
 
   return (
-    <div id="top" className={`relative ${clips.length > 0 ? "pb-44 sm:pb-32" : ""}`}>
-      <div id="search" className="relative scroll-mt-16 border-b border-border">
-        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SearchPanel
-            channels={channels}
-            channelErrors={channelErrors}
-            canAddChannel={channels.length < MAX_CHANNELS}
-            dateRange={dateRange}
-            preset={preset}
-            dateError={dateError}
-            formError={formError}
-            searching={searching}
-            onChannelChange={handleChannelChange}
-            onAddChannel={handleAddChannel}
-            onRemoveChannel={handleRemoveChannel}
-            onPresetChange={handlePresetChange}
-            onDateChange={handleDateChange}
-            onSearch={handleSearch}
-          />
-        </div>
-      </div>
+    <div
+      id="top"
+      ref={rootRef}
+      className={`relative ${clips.length > 0 ? "pb-64 sm:pb-56 xl:pb-40" : ""}`}
+    >
+      <div id="search" className="relative scroll-mt-16">
+        <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+          <div className="grid gap-8 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-x-10 lg:gap-y-8 xl:grid-cols-[380px_minmax(0,1fr)]">
+            <div className="min-w-0 lg:col-start-2 lg:row-start-1">
+              <SearchIntro />
+            </div>
 
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <section
-          id="results"
-          ref={resultsRef}
-          className="scroll-mt-20 py-12 sm:py-16"
-          aria-labelledby="results-heading"
-        >
+            <aside className="min-w-0 lg:sticky lg:top-20 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100vh-6rem-var(--cf-selection-bar,0px))] lg:self-start lg:overflow-y-auto">
+              <SearchPanel
+                channels={channels}
+                channelErrors={channelErrors}
+                canAddChannel={channels.length < MAX_CHANNELS}
+                dateRange={dateRange}
+                preset={preset}
+                dateError={dateError}
+                formError={formError}
+                searching={searching}
+                onChannelChange={handleChannelChange}
+                onAddChannel={handleAddChannel}
+                onRemoveChannel={handleRemoveChannel}
+                onPresetChange={handlePresetChange}
+                onDateChange={handleDateChange}
+                onSearch={handleSearch}
+              />
+            </aside>
+
+            <section
+              id="results"
+              ref={resultsRef}
+              className="min-w-0 scroll-mt-20 pb-12 sm:pb-16 lg:col-start-2 lg:row-start-2"
+              aria-labelledby="results-heading"
+            >
           {searchMeta.failedChannels.length > 0 && !searching ? (
             <div className="mb-6 flex flex-col gap-3 rounded-xl border border-border bg-surface p-4 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex items-start gap-3">
@@ -897,17 +935,12 @@ export function ClipExplorer() {
                 collapsedGroups={collapsedGroups}
                 selectedIds={selectedIds}
                 loading
-                loadingMore={false}
-                loadingAll={false}
                 remoteHasMore={false}
                 visibleCount={0}
                 totalCount={0}
                 onToggle={handleToggleClip}
                 onOpen={handleOpenClip}
                 onToggleGroup={handleToggleGroup}
-                onLoadMore={handleLoadMore}
-                onLoadAll={handleLoadAll}
-                onStopLoadAll={handleStopLoadAll}
               />
             ) : !hasSearched ? (
               <div className="rounded-2xl border border-dashed border-border-strong bg-surface px-6 py-14 text-center sm:px-10 sm:py-16">
@@ -999,21 +1032,18 @@ export function ClipExplorer() {
                 collapsedGroups={collapsedGroups}
                 selectedIds={selectedIds}
                 loading={false}
-                loadingMore={loadingMore}
-                loadingAll={loadingAll}
                 remoteHasMore={remoteHasMore}
                 visibleCount={visibleClips.length}
                 totalCount={filteredClips.length}
                 onToggle={handleToggleClip}
                 onOpen={handleOpenClip}
                 onToggleGroup={handleToggleGroup}
-                onLoadMore={handleLoadMore}
-                onLoadAll={handleLoadAll}
-                onStopLoadAll={handleStopLoadAll}
               />
             )}
           </div>
-        </section>
+            </section>
+          </div>
+        </div>
       </div>
 
       {clips.length > 0 ? (
@@ -1022,9 +1052,15 @@ export function ClipExplorer() {
           loadedCount={clips.length}
           busy={copying}
           notice={copyNotice}
+          hasMore={visibleCount < filteredClips.length || remoteHasMore}
+          loadingMore={loadingMore}
+          loadingAll={loadingAll}
           onCopySelected={handleCopySelected}
           onCopyLoaded={handleCopyLoaded}
           onClear={handleClearSelection}
+          onLoadMore={handleLoadMore}
+          onLoadAll={handleLoadAll}
+          onStopLoadAll={handleStopLoadAll}
         />
       ) : null}
 

@@ -21,15 +21,34 @@ describe("clip management UI", () => {
   it("wires Load all clips through the paginated load-all helper", () => {
     const explorer = readSource("../components/ClipExplorer.tsx");
     const grid = readSource("../components/clips/ClipGrid.tsx");
+    const selectionBar = readSource("../components/clips/SelectionBar.tsx");
 
     expect(explorer).toMatch(/loadAllClipPages/);
     expect(explorer).toMatch(/handleLoadAll/);
     expect(explorer).toMatch(/loadingAll=\{loadingAll\}/);
     expect(explorer).toMatch(/onLoadAll=\{handleLoadAll\}/);
     expect(explorer).toMatch(/onStopLoadAll=\{handleStopLoadAll\}/);
-    expect(grid).toMatch(/Load all clips/);
-    expect(grid).toMatch(/onClick=\{onLoadAll\}/);
-    expect(grid).toMatch(/onClick=\{onStopLoadAll\}/);
+    expect(selectionBar).toMatch(/Load more clips/);
+    expect(selectionBar).toMatch(/Load all clips/);
+    expect(selectionBar).toMatch(/onClick=\{onLoadMore\}/);
+    expect(selectionBar).toMatch(/onClick=\{onLoadAll\}/);
+    expect(selectionBar).toMatch(/onClick=\{onStopLoadAll\}/);
+    expect(grid).not.toMatch(/Load all clips/);
+  });
+
+  it("keeps search parameters beside scrolling results and splits the bottom tray", () => {
+    const explorer = readSource("../components/ClipExplorer.tsx");
+    const panel = readSource("../components/search/SearchPanel.tsx");
+    const selectionBar = readSource("../components/clips/SelectionBar.tsx");
+    const grid = readSource("../components/clips/ClipGrid.tsx");
+
+    expect(panel).toMatch(/export function SearchIntro/);
+    expect(explorer).toMatch(/<SearchIntro \/>/);
+    expect(explorer).toMatch(/<aside className="[^"]*lg:sticky[^"]*lg:overflow-y-auto/);
+    expect(explorer).toMatch(/--cf-selection-bar/);
+    expect(selectionBar).toMatch(/data-selection-bar/);
+    expect(selectionBar).toMatch(/aria-label="Clip URL export"/);
+    expect(grid).not.toMatch(/onLoadMore/);
   });
 
   it("offers a weekly top-clips sort and wires weekly grouping", () => {
