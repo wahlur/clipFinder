@@ -102,6 +102,9 @@ Implemented:
   clips** with their loading, progress, and Stop states.
 - **Clipboard URL export** in the selection side of the bottom tray:
   - **Copy selected URLs** is disabled until at least one clip is selected.
+  - **Show selected URLs** opens a dialog listing each selected clip with an
+    embedded Twitch video player, title, channel, creator, and clickable standard
+    Twitch URL. Clips without an embed fall back to a thumbnail link.
   - **Copy all loaded URLs** works without changing the selection.
   - Unique standard Twitch clip URLs are written one per line, with no blank
     lines. Duplicate URLs are removed while preserving order.

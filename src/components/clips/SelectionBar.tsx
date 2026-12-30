@@ -6,6 +6,7 @@ import {
   ChevronDown,
   ChevronsDown,
   Copy,
+  Link2,
   ListChecks,
   Loader2,
   X,
@@ -25,6 +26,7 @@ interface SelectionBarProps {
   loadingMore: boolean;
   loadingAll: boolean;
   onCopySelected: () => void;
+  onShowSelected: () => void;
   onCopyLoaded: () => void;
   onClear: () => void;
   onLoadMore: () => void;
@@ -41,6 +43,7 @@ export function SelectionBar({
   loadingMore,
   loadingAll,
   onCopySelected,
+  onShowSelected,
   onCopyLoaded,
   onClear,
   onLoadMore,
@@ -58,7 +61,7 @@ export function SelectionBar({
       aria-label="Clip URL export"
     >
       <div className="animate-enter flex w-full flex-col gap-3 px-4 py-4 sm:px-6 xl:flex-row xl:items-center xl:justify-between xl:gap-4 xl:px-8">
-        <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:gap-4 xl:min-w-0 xl:flex-1 xl:justify-start">
+        <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4 xl:min-w-0 xl:flex-1 xl:justify-start">
           <div className="flex min-w-0 items-start gap-3">
             {hasSelection ? (
               <span className="cf-live-dot mt-2" aria-hidden="true" />
@@ -101,7 +104,7 @@ export function SelectionBar({
             </div>
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-nowrap">
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={onCopySelected}
@@ -111,6 +114,16 @@ export function SelectionBar({
               <Copy aria-hidden="true" />
               <span className="hidden sm:inline">Copy selected URLs</span>
               <span className="sm:hidden">Copy selected</span>
+            </button>
+            <button
+              type="button"
+              onClick={onShowSelected}
+              disabled={!hasSelection}
+              className="cf-btn cf-btn-secondary h-10 flex-1 px-4 text-[13px] sm:flex-none"
+            >
+              <Link2 aria-hidden="true" />
+              <span className="hidden sm:inline">Show selected URLs</span>
+              <span className="sm:hidden">Show URLs</span>
             </button>
             <button
               type="button"

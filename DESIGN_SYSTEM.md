@@ -228,11 +228,24 @@ surface; accent-fill ink `#16111F` on `#B79BFF` ≈ 8:1. Theme metadata matches
   two groups (row with vertical divider at `xl`, stacked above). Selection side:
   small violet tally square only when selection > 0, text “N clip(s) selected · M
   loaded”, helper copy and `aria-live` notice line; 40px accent “Copy selected
-  URLs”, secondary “Copy all loaded URLs”, 40px square clear button. Load side:
+  URLs”, secondary “Show selected URLs”, secondary “Copy all loaded URLs”, 40px
+  square clear button. Load side:
   secondary 40px “Load more clips” and “Load all clips”, loading spinner/status, and
   Stop button when loading all; “All clips loaded” when no pages remain. Mobile
   hides helper/default reminder and stacks both rows; results get extra bottom
   padding for the tray.
+
+### Selected URLs dialog
+
+- Matches the clip viewer shell: black/75 backdrop, centered 16px-radius graphite
+  modal, soft neutral shadow, Escape/backdrop/close button dismiss, body scroll
+  lock, focus on close button. Header: 36px neutral link icon tile, “Selected
+  URLs” title, muted “N clips selected” count, 36px close button. Scrollable list
+  of numbered surface-2 rows (max-w-3xl dialog): 240px 16:9 Twitch embed player on
+  the left (lazy iframe, thumbnail link fallback when no embed), with clip title,
+  muted channel · creator, and a break-all mono link to the normalized standard
+  Twitch URL on the right; stacks vertically below `sm`. Footer: helper “Standard
+  Twitch URLs for your selected clips.” and secondary Close.
 
 ### Clip viewer
 

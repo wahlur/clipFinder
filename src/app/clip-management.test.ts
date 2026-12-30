@@ -61,6 +61,24 @@ describe("clip management UI", () => {
     expect(grid).not.toMatch(/onLoadMore/);
   });
 
+  it("shows selected clip URLs from the bottom tray", () => {
+    const explorer = readSource("../components/ClipExplorer.tsx");
+    const selectionBar = readSource("../components/clips/SelectionBar.tsx");
+    const dialog = readSource("../components/clips/SelectedUrlsDialog.tsx");
+
+    expect(selectionBar).toMatch(/Show selected URLs/);
+    expect(selectionBar).toMatch(/onShowSelected/);
+    expect(explorer).toMatch(/showSelectedUrls/);
+    expect(explorer).toMatch(/<SelectedUrlsDialog/);
+    expect(explorer).toMatch(/clips=\{selectedClips\}/);
+    expect(dialog).toMatch(/role="dialog"/);
+    expect(dialog).toMatch(/aria-modal="true"/);
+    expect(dialog).toMatch(/clip\.url/);
+    expect(dialog).toMatch(/clip\.embedUrl/);
+    expect(dialog).toMatch(/<iframe/);
+    expect(dialog).toMatch(/normalizeClipUrl/);
+  });
+
   it("offers a weekly top-clips sort and wires weekly grouping", () => {
     const explorer = readSource("../components/ClipExplorer.tsx");
     const sort = readSource("../components/clips/ClipSort.tsx");

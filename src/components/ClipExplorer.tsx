@@ -40,6 +40,7 @@ import { ClipSort } from "@/components/clips/ClipSort";
 import { ClipFilters } from "@/components/clips/ClipFilters";
 import { ClipGrid } from "@/components/clips/ClipGrid";
 import { ClipPlayer } from "@/components/clips/ClipPlayer";
+import { SelectedUrlsDialog } from "@/components/clips/SelectedUrlsDialog";
 import { SelectionBar, type CopyNotice } from "@/components/clips/SelectionBar";
 import {
   clipboardErrorMessage,
@@ -101,6 +102,7 @@ export function ClipExplorer() {
   const [playerClip, setPlayerClip] = useState<Clip | null>(null);
   const [copyNotice, setCopyNotice] = useState<CopyNotice | null>(null);
   const [copying, setCopying] = useState(false);
+  const [showSelectedUrls, setShowSelectedUrls] = useState(false);
 
   const searchController = useRef<AbortController | null>(null);
   const loadMoreController = useRef<AbortController | null>(null);
@@ -278,6 +280,7 @@ export function ClipExplorer() {
     setActiveSearch(null);
     setActiveChannelIds([]);
     setSelectedIds(new Set());
+    setShowSelectedUrls(false);
     setCollapsedGroups(new Set());
     setVisibleCount(PAGE_SIZE);
     setSort("most-viewed");
@@ -559,6 +562,7 @@ export function ClipExplorer() {
 
   const handleClearSelection = useCallback(() => {
     setCopyNotice(null);
+    setShowSelectedUrls(false);
     setSelectedIds(new Set());
   }, []);
 
@@ -624,6 +628,14 @@ export function ClipExplorer() {
       "selected",
     );
   }, [copyUrls, selectedClips]);
+
+  const handleShowSelectedUrls = useCallback(() => {
+    setShowSelectedUrls(true);
+  }, []);
+
+  const handleCloseSelectedUrls = useCallback(() => {
+    setShowSelectedUrls(false);
+  }, []);
 
   const handleCopyLoaded = useCallback(() => {
     if (clips.length === 0) {
@@ -1014,11 +1026,19 @@ export function ClipExplorer() {
           loadingMore={loadingMore}
           loadingAll={loadingAll}
           onCopySelected={handleCopySelected}
+          onShowSelected={handleShowSelectedUrls}
           onCopyLoaded={handleCopyLoaded}
           onClear={handleClearSelection}
           onLoadMore={handleLoadMore}
           onLoadAll={handleLoadAll}
           onStopLoadAll={handleStopLoadAll}
+        />
+      ) : null}
+
+      {showSelectedUrls && selectedClips.length > 0 ? (
+        <SelectedUrlsDialog
+          clips={selectedClips}
+          onClose={handleCloseSelectedUrls}
         />
       ) : null}
 
