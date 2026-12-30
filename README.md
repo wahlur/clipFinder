@@ -53,11 +53,11 @@ Implemented:
 - **Clip discovery UI** with loading skeletons, empty states, and clear
   live-data labelling.
 - **Sticky search parameters**: on desktop, the channel and date-range controls
-  stay pinned in a left rail while clip results scroll beside them. The rail
-  scrolls internally if needed and stays clear of the bottom tray.
+  stay pinned in a left rail while clip results scroll beside them. The rail has
+  no internal scrolling; the full-width layout is left-aligned in the viewport.
 - **Grid**: thumbnail-only cards (no hover previews, autoplay, or video players
-  inside the grid), responsive from 1 column on phones to 3 in the results column
-  on wide desktops.
+  inside the grid), responsive from 1 column on phones to 4 at `xl` and 5 at
+  `2xl`.
 - **Toolbar**: all nine sorts (most viewed by default on each new search, top
   clips by week, newest/oldest, most/least viewed, channel A–Z/Z–A, clip creator
   A–Z/Z–A), optional grouping by channel, and per-channel filters. Sorting,

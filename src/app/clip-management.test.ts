@@ -36,18 +36,28 @@ describe("clip management UI", () => {
     expect(grid).not.toMatch(/Load all clips/);
   });
 
-  it("keeps search parameters beside scrolling results and splits the bottom tray", () => {
+  it("keeps search parameters beside scrolling results without internal scrolling", () => {
     const explorer = readSource("../components/ClipExplorer.tsx");
     const panel = readSource("../components/search/SearchPanel.tsx");
     const selectionBar = readSource("../components/clips/SelectionBar.tsx");
     const grid = readSource("../components/clips/ClipGrid.tsx");
+    const globals = readSource("./globals.css");
+    const filtersIndex = explorer.indexOf("<ClipFilters");
+    const sortIndex = explorer.indexOf("<ClipSort");
 
     expect(panel).toMatch(/export function SearchIntro/);
     expect(explorer).toMatch(/<SearchIntro \/>/);
-    expect(explorer).toMatch(/<aside className="[^"]*lg:sticky[^"]*lg:overflow-y-auto/);
-    expect(explorer).toMatch(/--cf-selection-bar/);
-    expect(selectionBar).toMatch(/data-selection-bar/);
+    expect(explorer).toMatch(/<aside className="[^"]*lg:sticky[^"]*lg:self-start/);
+    expect(explorer).not.toMatch(/overflow-y-auto/);
+    expect(explorer).not.toMatch(/--cf-selection-bar/);
+    expect(explorer).not.toMatch(/Live Twitch data:/);
+    expect(filtersIndex).toBeGreaterThan(-1);
+    expect(sortIndex).toBeGreaterThan(filtersIndex);
+    expect(explorer).not.toMatch(/max-w-7xl/);
     expect(selectionBar).toMatch(/aria-label="Clip URL export"/);
+    expect(grid).toMatch(/cf-clip-grid/);
+    expect(globals).toMatch(/min-width: 1280px/);
+    expect(globals).toMatch(/min-width: 1536px/);
     expect(grid).not.toMatch(/onLoadMore/);
   });
 

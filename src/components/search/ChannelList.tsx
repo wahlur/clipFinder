@@ -59,7 +59,7 @@ export function ChannelList({
         </span>
       </div>
 
-      <div className="mt-3 space-y-2">
+      <div className="mt-2 space-y-2">
         {channels.map((value, index) => (
           <ChannelInput
             key={index}
@@ -77,7 +77,7 @@ export function ChannelList({
         ))}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
         <button
           type="button"
           onClick={onAdd}

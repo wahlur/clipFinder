@@ -53,12 +53,11 @@ export function SelectionBar({
 
   return (
     <div
-      data-selection-bar
       className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface shadow-[0_-8px_24px_rgb(0_0_0_/_0.18)]"
       role="region"
       aria-label="Clip URL export"
     >
-      <div className="animate-enter mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 py-4 sm:px-6 xl:flex-row xl:items-center xl:justify-between xl:gap-4 xl:px-8">
+      <div className="animate-enter flex w-full flex-col gap-3 px-4 py-4 sm:px-6 xl:flex-row xl:items-center xl:justify-between xl:gap-4 xl:px-8">
         <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:gap-4 xl:min-w-0 xl:flex-1 xl:justify-start">
           <div className="flex min-w-0 items-start gap-3">
             {hasSelection ? (

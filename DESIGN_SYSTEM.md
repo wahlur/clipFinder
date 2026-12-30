@@ -132,11 +132,13 @@ surface; accent-fill ink `#16111F` on `#B79BFF` ≈ 8:1. Theme metadata matches
   layers (`0 16px 40px rgb(0 0 0 / .45)` popover, `0 24px 64px rgb(0 0 0 / .5)` modal,
   `0 -8px 24px rgb(0 0 0 / .18)` bottom tray). No colored offset shadows.
 - Icons: Lucide only, global 16px box, 1.5 stroke, text-role color, 6–8px gap to label.
-- Layout: header 64px; at `lg+` a sticky left search rail (`340px` at `lg`,
-  `380px` at `xl`) sits beside the hero and results column (`max-w-7xl`, 40px gap);
+- Layout: header 64px; full-width left-aligned content with 16/24/32px gutters (no
+  centered max-width container). At `lg+` a sticky left search rail (`320px` at
+  `lg`, `340px` at `xl`) sits beside the hero and results column with a 40px gap;
   below `lg` the intro, search panel, and results stack in reading order. Dataset/
-  footer rules span the results column; results header uses flex between metadata
-  and sort controls; card grid 1/2/3 columns at base/sm/xl with 16px gaps.
+  footer rules span the results column; results header holds metadata only; sort
+  controls sit below the filter panel; card grid 1/2/4/5 columns at base/sm/xl/2xl
+  with 16px gaps.
 
 ## Component anatomy
 
@@ -149,9 +151,9 @@ surface; accent-fill ink `#16111F` on `#B79BFF` ≈ 8:1. Theme metadata matches
 
 ### Hero + search panel
 
-- At `lg+`, the search panel is a sticky left rail (`top: 80px`, internal `overflow-y`
-  limited to the viewport minus the tray height via `--cf-selection-bar`) so channel
-  and date controls stay visible while results scroll on the right.
+- At `lg+`, the search panel is a sticky left rail (`top: 80px`) so channel and date
+  controls stay visible while results scroll on the right. The rail never scrolls
+  internally (`overflow: visible`, no max-height).
 - Intro (right column, above results): small violet tally + “Live Twitch clip
   search”, headline “Search nine Twitch channels at once”, one concise paragraph,
   and three quiet capability lines with 16px icons. No feature cards, ruler ticks,
@@ -169,8 +171,9 @@ surface; accent-fill ink `#16111F` on `#B79BFF` ≈ 8:1. Theme metadata matches
 - Presets: 32px chips; active state neutral raised surface + hairline.
 - Trigger: 44px+ rounded-lg field showing muted “Start — End” and formatted range
   (e.g. `Dec 23, 2026 – Dec 29, 2026`) with calendar icon, chevron, hover/focus states.
-- Popover: full-width (of the rail) rounded-xl graphite panel with soft neutral shadow
-  and scroll-into-view when opened in the sticky rail; previous/next
+- Popover: full-width (of the rail) rounded-xl graphite panel with soft neutral shadow;
+  flips above the trigger when space below is limited (accounting for the bottom
+  tray); previous/next
   month 36px buttons; month/year selects; Monday-first weekday labels in sentence
   case; 6×7 grid of 40px rounded-lg day buttons. Endpoints violet (`accent-fill`),
   in-between days `accent-soft`, today hairline border. Footer helper “Pick a start
@@ -186,7 +189,9 @@ surface; accent-fill ink `#16111F` on `#B79BFF` ≈ 8:1. Theme metadata matches
   `More clips available`); info notes with 16px Info icons. No bordered ledger cells
   or uppercase tracking.
 - Sort: 40px select and secondary “Group by channel” button (pressed = neutral raised
-  surface + inset highlight). Weekly sort disables the channel group button.
+  surface + inset highlight) in a left-aligned row below the filter panel where the
+  old “Live Twitch data” paragraph used to sit; that paragraph is removed. Weekly
+  sort disables the channel group button.
 - Filters: rounded-2xl surface panel; 32px chips (active = raised neutral + hairline;
   counts as quiet mono text); secondary selection buttons with 36px height; quiet
   “N selected” meta; helper copy. No glowing counts.
@@ -227,8 +232,7 @@ surface; accent-fill ink `#16111F` on `#B79BFF` ≈ 8:1. Theme metadata matches
   secondary 40px “Load more clips” and “Load all clips”, loading spinner/status, and
   Stop button when loading all; “All clips loaded” when no pages remain. Mobile
   hides helper/default reminder and stacks both rows; results get extra bottom
-  padding for the tray, and `--cf-selection-bar` is measured via ResizeObserver to
-  keep the sticky rail clear.
+  padding for the tray.
 
 ### Clip viewer
 
@@ -264,12 +268,13 @@ surface; accent-fill ink `#16111F` on `#B79BFF` ≈ 8:1. Theme metadata matches
 
 ## Responsive
 
-- 1440/1280: 1280px container, 32px gutters, sticky 380px search rail beside intro
-  and results; 3-column card grid in the results column; single-row split tray.
-- 1024: sticky 340px search rail beside results; 2-column card grid; two-row split
+- 1440/1280: full-width left-aligned content, 32px gutters, sticky 340px search rail
+  beside intro and results; 4-column card grid; single-row split tray.
+- 1024: sticky 320px search rail beside results; 2-column card grid; two-row split
   tray; headline clamps via `text-[2.65rem] sm:text-[3.4rem] lg:text-[3.6rem]
   xl:text-[4.25rem]`, 13ch max so words wrap cleanly.
 - 768: intro, search panel, and results stack; 2-column grid; header CTA compact.
+- 1536+: 5-column card grid beside the rail.
 - 390: single column; header 64px with 36px CTA/toggle; hero 42px headline; panel
   cards 20px padding; filter/date chips wrap; calendar popover fits the rail width;
   export tray hugs bottom with stacked selection and load rows; viewer fills width

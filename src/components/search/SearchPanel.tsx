@@ -91,8 +91,8 @@ export function SearchPanel({
   const filledChannels = channels.filter((value) => value.trim().length > 0).length;
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+    <div className="space-y-4">
+      <div className="rounded-2xl border border-border bg-surface p-5">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-base font-semibold text-foreground">
             Search parameters
@@ -103,7 +103,7 @@ export function SearchPanel({
           </span>
         </div>
 
-        <div className="mt-6">
+        <div className="mt-5">
           <ChannelList
             channels={channels}
             errors={channelErrors}
@@ -114,7 +114,7 @@ export function SearchPanel({
           />
         </div>
 
-        <div className="mt-6 border-t border-border pt-6">
+        <div className="mt-5 border-t border-border pt-5">
           <DateRangePicker
             start={dateRange.start}
             end={dateRange.end}
@@ -125,7 +125,7 @@ export function SearchPanel({
           />
         </div>
 
-        <div className="mt-6 border-t border-border pt-5">
+        <div className="mt-5 border-t border-border pt-4">
           {formError ? (
             <div
               role="alert"
@@ -146,7 +146,7 @@ export function SearchPanel({
             type="button"
             onClick={onSearch}
             disabled={searching}
-            className="cf-btn cf-btn-primary mt-4 h-11 w-full text-sm"
+            className="cf-btn cf-btn-primary mt-3 h-11 w-full text-sm"
           >
             {searching ? (
               <>
@@ -164,8 +164,8 @@ export function SearchPanel({
         </div>
       </div>
 
-      <div className="border-t border-border pt-5">
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-4">
+      <div className="border-t border-border pt-4">
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
           {COVERAGE.map((row) => (
             <div key={row.label}>
               <dt className="text-xs text-muted">{row.label}</dt>
@@ -175,7 +175,7 @@ export function SearchPanel({
             </div>
           ))}
         </dl>
-        <p className="mt-4 text-xs leading-5 text-muted">
+        <p className="mt-3 text-xs leading-5 text-muted">
           Searches use app-only Twitch credentials on the server and need no login.
           Copy standard clip URLs from the results and paste them into your preferred
           batch downloader.

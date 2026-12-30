@@ -106,36 +106,6 @@ export function ClipExplorer() {
   const loadMoreController = useRef<AbortController | null>(null);
   const loadAllRunRef = useRef(0);
   const resultsRef = useRef<HTMLElement | null>(null);
-  const rootRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-
-    const bar = root.querySelector<HTMLElement>("[data-selection-bar]");
-    if (!bar) {
-      root.style.removeProperty("--cf-selection-bar");
-      return;
-    }
-
-    const updateBarHeight = () => {
-      root.style.setProperty(
-        "--cf-selection-bar",
-        `${Math.round(bar.getBoundingClientRect().height)}px`,
-      );
-    };
-
-    updateBarHeight();
-    const observer = new ResizeObserver(updateBarHeight);
-    observer.observe(bar);
-    window.addEventListener("resize", updateBarHeight);
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", updateBarHeight);
-      root.style.removeProperty("--cf-selection-bar");
-    };
-  }, [session.clips.length]);
 
   useEffect(() => {
     return () => {
@@ -689,17 +659,16 @@ export function ClipExplorer() {
   return (
     <div
       id="top"
-      ref={rootRef}
       className={`relative ${clips.length > 0 ? "pb-64 sm:pb-56 xl:pb-40" : ""}`}
     >
       <div id="search" className="relative scroll-mt-16">
-        <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
-          <div className="grid gap-8 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-x-10 lg:gap-y-8 xl:grid-cols-[380px_minmax(0,1fr)]">
+        <div className="w-full px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+          <div className="grid gap-8 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-x-10 lg:gap-y-8 xl:grid-cols-[340px_minmax(0,1fr)]">
             <div className="min-w-0 lg:col-start-2 lg:row-start-1">
               <SearchIntro />
             </div>
 
-            <aside className="min-w-0 lg:sticky lg:top-20 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100vh-6rem-var(--cf-selection-bar,0px))] lg:self-start lg:overflow-y-auto">
+            <aside className="min-w-0 lg:sticky lg:top-20 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start">
               <SearchPanel
                 channels={channels}
                 channelErrors={channelErrors}
@@ -754,7 +723,7 @@ export function ClipExplorer() {
             </div>
           ) : null}
 
-          <div className="flex flex-col gap-6 border-b border-border pb-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="border-b border-border pb-6">
             <div className="min-w-0">
               <p className="text-xs text-muted">Results</p>
 
@@ -865,14 +834,6 @@ export function ClipExplorer() {
                 </p>
               ) : null}
             </div>
-
-            <ClipSort
-              sort={sort}
-              groupByChannel={groupByChannel}
-              groupDisabled={groupByWeek}
-              onSortChange={handleSortChange}
-              onToggleGroup={() => setGroupByChannel((value) => !value)}
-            />
           </div>
 
           {clips.length > 0 ? (
@@ -893,17 +854,14 @@ export function ClipExplorer() {
             </div>
           ) : null}
 
-          <div className="mt-4 rounded-xl border border-border bg-surface px-4 py-3">
-            <p className="flex items-start gap-2.5 text-xs leading-5 text-muted">
-              <Info className="mt-0.5" aria-hidden="true" />
-              <span>
-                <span className="font-medium text-foreground">Live Twitch data:</span>{" "}
-                Channels resolve through Twitch and clip pages come from the official Helix
-                API using server-only app credentials. Sorting, filtering, grouping and
-                selection stay local and never refetch. Copying exports standard Twitch
-                clip URLs to your clipboard; ClipFinder does not download video files.
-              </span>
-            </p>
+          <div className="mt-6">
+            <ClipSort
+              sort={sort}
+              groupByChannel={groupByChannel}
+              groupDisabled={groupByWeek}
+              onSortChange={handleSortChange}
+              onToggleGroup={() => setGroupByChannel((value) => !value)}
+            />
           </div>
 
           {paginationNotice ? (

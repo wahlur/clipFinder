@@ -68,6 +68,7 @@ export function DateRangePicker({
   onChange,
 }: DateRangePickerProps) {
   const [open, setOpen] = useState(false);
+  const [placement, setPlacement] = useState<"above" | "below">("below");
   const [view, setView] = useState<YearMonth>(() => fallbackView(start, end));
   const [anchor, setAnchor] = useState<string | null>(null);
   const [hoverDate, setHoverDate] = useState<string | null>(null);
@@ -75,6 +76,26 @@ export function DateRangePicker({
   const wrapperRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const calendarRef = useRef<HTMLDivElement>(null);
+
+  const updatePlacement = useCallback(() => {
+    const trigger = triggerRef.current;
+    if (!trigger) return;
+
+    const rect = trigger.getBoundingClientRect();
+    const tray = document.querySelector<HTMLElement>(
+      '[aria-label="Clip URL export"]',
+    );
+    const bottomLimit = tray
+      ? Math.min(window.innerHeight, tray.getBoundingClientRect().top)
+      : window.innerHeight;
+    const needed = calendarRef.current?.offsetHeight ?? 424;
+    const spaceBelow = bottomLimit - rect.bottom - 8;
+    const spaceAbove = rect.top - 72;
+
+    setPlacement(
+      spaceBelow >= needed || spaceBelow >= spaceAbove ? "below" : "above",
+    );
+  }, []);
 
   const closeCalendar = useCallback((returnFocus: boolean) => {
     setOpen(false);
@@ -115,11 +136,22 @@ export function DateRangePicker({
   useEffect(() => {
     if (!open) return;
 
+    updatePlacement();
+    window.addEventListener("resize", updatePlacement);
+    window.addEventListener("scroll", updatePlacement, true);
+    return () => {
+      window.removeEventListener("resize", updatePlacement);
+      window.removeEventListener("scroll", updatePlacement, true);
+    };
+  }, [open, updatePlacement]);
+
+  useEffect(() => {
+    if (!open) return;
+
     const calendar = calendarRef.current;
     if (!calendar) return;
 
     calendar.focus({ preventScroll: true });
-    calendar.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [open]);
 
   const cells = useMemo(
@@ -154,6 +186,7 @@ export function DateRangePicker({
     setView(fallbackView(start, end));
     setAnchor(null);
     setHoverDate(null);
+    updatePlacement();
     setOpen(true);
   };
 
@@ -199,7 +232,7 @@ export function DateRangePicker({
         }
       }}
     >
-      <div className="mb-3 flex items-center justify-between gap-2">
+      <div className="mb-2 flex items-center justify-between gap-2">
         <h2 className="text-[13px] font-medium text-foreground">Date range</h2>
         <span className="text-xs text-muted">No limit</span>
       </div>
@@ -225,7 +258,7 @@ export function DateRangePicker({
         })}
       </div>
 
-      <div className="relative mt-4">
+      <div className="relative mt-3">
         <button
           ref={triggerRef}
           id="date-range-trigger"
@@ -266,7 +299,9 @@ export function DateRangePicker({
             role="dialog"
             aria-label="Choose date range"
             tabIndex={-1}
-            className="animate-enter absolute left-0 top-full z-50 mt-2 w-full rounded-xl border border-border-strong bg-surface p-4 shadow-[0_16px_40px_rgb(0_0_0_/_0.45)] outline-none"
+            className={`animate-enter absolute left-0 z-50 w-full rounded-xl border border-border-strong bg-surface p-4 shadow-[0_16px_40px_rgb(0_0_0_/_0.45)] outline-none ${
+              placement === "above" ? "bottom-full mb-2" : "top-full mt-2"
+            }`}
           >
             <div className="flex items-center justify-between gap-2">
               <button
@@ -437,7 +472,7 @@ export function DateRangePicker({
         ) : null}
       </div>
 
-      <div className="mt-3 min-h-4 text-xs">
+      <div className="mt-2 min-h-4 text-xs">
         {error ? (
           <p
             id="date-range-error"
