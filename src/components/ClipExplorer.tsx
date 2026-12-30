@@ -90,7 +90,7 @@ export function ClipExplorer() {
   const [paginationError, setPaginationError] = useState<string | null>(null);
   const [paginationNotice, setPaginationNotice] = useState<string | null>(null);
 
-  const [sort, setSort] = useState<SortOption>("newest");
+  const [sort, setSort] = useState<SortOption>("most-viewed");
   const [groupByChannel, setGroupByChannel] = useState(false);
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(
     () => new Set(),
@@ -280,7 +280,7 @@ export function ClipExplorer() {
     setSelectedIds(new Set());
     setCollapsedGroups(new Set());
     setVisibleCount(PAGE_SIZE);
-    setSort("newest");
+    setSort("most-viewed");
     setGroupByChannel(false);
     setLoadingAll(false);
     setLoadingMore(false);

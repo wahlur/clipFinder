@@ -48,6 +48,14 @@ describe("clip management UI", () => {
     expect(explorer).toMatch(/groupDisabled=\{groupByWeek\}/);
   });
 
+  it("defaults search results to most viewed", () => {
+    const explorer = readSource("../components/ClipExplorer.tsx");
+
+    expect(explorer).toMatch(/useState<SortOption>\("most-viewed"\)/);
+    expect(explorer).toMatch(/setSort\("most-viewed"\)/);
+    expect(explorer).not.toMatch(/setSort\("newest"\)/);
+  });
+
   it("groups clips by channel instead of by clip creator", () => {
     const sort = readSource("../components/clips/ClipSort.tsx");
     const grid = readSource("../components/clips/ClipGrid.tsx");

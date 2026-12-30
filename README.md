@@ -54,10 +54,11 @@ Implemented:
   live-data labelling.
 - **Grid**: thumbnail-only cards (no hover previews, autoplay, or video players
   inside the grid), responsive from 1 column on phones to 4 on wide desktops.
-- **Toolbar**: all nine sorts (top clips by week, newest/oldest, most/least
-  viewed, channel A–Z/Z–A, clip creator A–Z/Z–A), optional grouping by channel,
-  and per-channel filters. Sorting, grouping, and filtering operate on loaded
-  clips only and never refetch from Twitch.
+- **Toolbar**: all nine sorts (most viewed by default on each new search, top
+  clips by week, newest/oldest, most/least viewed, channel A–Z/Z–A, clip creator
+  A–Z/Z–A), optional grouping by channel, and per-channel filters. Sorting,
+  grouping, and filtering operate on loaded clips only and never refetch from
+  Twitch.
 - **Stable ordering**: sorts use parsed timestamps and numeric view counts, fall
   back consistently for missing values, and keep a deterministic order. Channel
   and creator names compare case-insensitively with numeric-aware collation.
