@@ -60,21 +60,21 @@ export function ClipFilters({
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="cf-label flex items-center gap-2 text-foreground">
-          <Filter className="size-3.5 text-accent" aria-hidden="true" />
+        <p className="flex items-center gap-2 text-[13px] font-medium text-foreground">
+          <Filter aria-hidden="true" />
           Filter by channel
         </p>
-        <p className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-muted">
+        <p className="text-xs text-muted">
           {activeChannelIds.length} of {resolvedChannels.length} active
         </p>
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-1.5">
+      <div className="mt-3 flex flex-wrap gap-2">
         <button
           type="button"
           onClick={onSelectAllChannels}
           aria-pressed={allActive}
-          className="cf-chip h-8 px-2.5"
+          className="cf-chip h-8 px-3 text-xs"
         >
           All channels
           <span className="cf-chip-count">{loadedCount}</span>
@@ -84,7 +84,7 @@ export function ClipFilters({
           type="button"
           onClick={onDeselectAllChannels}
           aria-pressed={noneActive}
-          className="cf-chip h-8 px-2.5"
+          className="cf-chip h-8 px-3 text-xs"
         >
           None
         </button>
@@ -95,16 +95,10 @@ export function ClipFilters({
             channel.id !== null && activeChannelIds.includes(channel.id);
           const content = (
             <>
-              <span className="max-w-[10rem] truncate">{channel.name}</span>
+              <span className="max-w-40 truncate">{channel.name}</span>
               <span className="cf-chip-count">{channel.loadedCount}</span>
               {status ? (
-                <span
-                  className={`text-[9px] font-medium uppercase tracking-[0.06em] ${
-                    active ? "text-background/80" : "text-muted"
-                  }`}
-                >
-                  {status}
-                </span>
+                <span className="text-[11px] text-muted">{status}</span>
               ) : null}
             </>
           );
@@ -114,7 +108,7 @@ export function ClipFilters({
               <span
                 key={channel.key}
                 title={channelTitle(channel)}
-                className="cf-chip h-8 cursor-default px-2.5 text-muted hover:border-border-strong hover:bg-surface hover:text-muted"
+                className="cf-chip h-8 cursor-default px-3 text-xs text-muted hover:border-border hover:bg-surface-2 hover:text-muted"
               >
                 {content}
               </span>
@@ -128,7 +122,7 @@ export function ClipFilters({
               onClick={() => onToggleChannel(channel.id as string)}
               aria-pressed={active}
               title={channelTitle(channel)}
-              className="cf-chip h-8 px-2.5"
+              className="cf-chip h-8 px-3 text-xs"
             >
               {content}
               <span className="sr-only">
@@ -141,48 +135,47 @@ export function ClipFilters({
         })}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-3">
+      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4">
         <button
           type="button"
           onClick={onSelectVisible}
           disabled={visibleCount === 0}
-          className="cf-btn cf-btn-secondary h-8 px-3 text-xs"
+          className="cf-btn cf-btn-secondary h-9 px-3 text-xs"
         >
-          <ListChecks className="size-3.5" aria-hidden="true" />
+          <ListChecks aria-hidden="true" />
           Select visible ({visibleCount})
         </button>
         <button
           type="button"
           onClick={onSelectLoaded}
           disabled={loadedCount === 0}
-          className="cf-btn cf-btn-secondary h-8 px-3 text-xs"
+          className="cf-btn cf-btn-secondary h-9 px-3 text-xs"
         >
-          <CheckCheck className="size-3.5" aria-hidden="true" />
+          <CheckCheck aria-hidden="true" />
           Select all loaded ({loadedCount})
         </button>
         {selectedCount > 0 ? (
           <button
             type="button"
             onClick={onClearSelection}
-            className="cf-btn cf-btn-secondary h-8 px-3 text-xs hover:border-danger hover:text-danger"
+            className="cf-btn cf-btn-secondary h-9 px-3 text-xs hover:border-danger/40 hover:text-danger"
           >
-            <X className="size-3.5" aria-hidden="true" />
+            <X aria-hidden="true" />
             Deselect all ({selectedCount})
           </button>
         ) : null}
         <p
-          className={`ml-auto flex items-center gap-2 border px-2.5 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.1em] ${
-            selectedCount > 0
-              ? "border-foreground bg-accent-soft text-foreground"
-              : "border-border text-muted"
-          }`}
+          className="ml-auto text-xs text-muted"
           aria-live="polite"
         >
-          <span className="text-foreground tabular-nums">{selectedCount}</span> selected
+          <span className="font-medium text-foreground tabular-nums">
+            {selectedCount}
+          </span>{" "}
+          selected
         </p>
       </div>
 
-      <p className="mt-2.5 text-[11px] leading-4 text-muted">
+      <p className="mt-3 text-xs leading-5 text-muted">
         Selection covers loaded clips only, and stays intact while you sort, filter,
         group, or load more. Clips on later pages are never selected implicitly.
         Selecting prepares clips for URL export; ClipFinder does not download video

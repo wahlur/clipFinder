@@ -200,16 +200,12 @@ export function DateRangePicker({
       }}
     >
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 className="cf-label flex items-center gap-2 text-foreground">
-          <span className="text-accent">02</span> / Date range
-        </h2>
-        <span className="border border-border bg-background px-2 py-1 font-mono text-[9px] font-medium uppercase tracking-[0.12em] text-muted">
-          No limit
-        </span>
+        <h2 className="text-[13px] font-medium text-foreground">Date range</h2>
+        <span className="text-xs text-muted">No limit</span>
       </div>
 
       <div
-        className="flex flex-wrap gap-1.5"
+        className="flex flex-wrap gap-2"
         role="group"
         aria-label="Date range presets"
       >
@@ -221,7 +217,7 @@ export function DateRangePicker({
               type="button"
               aria-pressed={active}
               onClick={() => handlePresetClick(option.id)}
-              className="cf-chip h-8 px-2.5"
+              className="cf-chip h-8 px-3 text-xs"
             >
               {option.label}
             </button>
@@ -240,25 +236,23 @@ export function DateRangePicker({
           aria-describedby={error ? "date-range-error" : "date-range-hint"}
           title={rangeLabel}
           onClick={handleTriggerClick}
-          className={`flex min-h-11 w-full items-center gap-2.5 border bg-surface px-3 py-2 text-left transition-colors hover:border-foreground ${
+          className={`flex min-h-11 w-full items-center gap-3 rounded-lg border bg-surface px-3 py-2 text-left transition-colors ${
             error
               ? "border-danger"
               : open
-                ? "border-accent"
-                : "border-border-strong"
+                ? "border-border-strong bg-surface-2"
+                : "border-border-strong hover:bg-surface-2"
           }`}
         >
-          <CalendarDays className="size-4 shrink-0 text-accent" aria-hidden="true" />
+          <CalendarDays className="text-muted" aria-hidden="true" />
           <span className="min-w-0 flex-1">
-            <span className="block font-mono text-[8px] font-medium uppercase tracking-[0.16em] text-muted">
-              Start — End
-            </span>
-            <span className="block truncate text-[12px] font-medium text-foreground tabular-nums">
+            <span className="block text-xs text-muted">Start — End</span>
+            <span className="block truncate text-[13px] font-medium text-foreground tabular-nums">
               {rangeLabel}
             </span>
           </span>
           <ChevronDown
-            className={`size-3.5 shrink-0 text-muted transition-transform duration-150 ${
+            className={`text-muted transition-transform duration-150 ${
               open ? "rotate-180" : ""
             }`}
             aria-hidden="true"
@@ -272,7 +266,7 @@ export function DateRangePicker({
             role="dialog"
             aria-label="Choose date range"
             tabIndex={-1}
-            className="absolute left-0 top-full z-50 mt-2 w-full border border-foreground bg-surface p-3 shadow-[6px_6px_0_var(--cf-hard-shadow)] outline-none sm:w-[360px]"
+            className="animate-enter absolute left-0 top-full z-50 mt-2 w-full rounded-xl border border-border-strong bg-surface p-4 shadow-[0_16px_40px_rgb(0_0_0_/_0.45)] outline-none sm:w-[360px]"
           >
             <div className="flex items-center justify-between gap-2">
               <button
@@ -284,12 +278,12 @@ export function DateRangePicker({
                   );
                   setHoverDate(null);
                 }}
-                className="flex size-8 shrink-0 items-center justify-center border border-border-strong bg-surface text-foreground transition-colors hover:border-accent hover:bg-accent-soft"
+                className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-2 text-muted transition-colors hover:bg-surface-3 hover:text-foreground"
               >
-                <ChevronLeft className="size-3.5" aria-hidden="true" />
+                <ChevronLeft aria-hidden="true" />
               </button>
 
-              <div className="flex min-w-0 items-center gap-1.5">
+              <div className="flex min-w-0 items-center gap-2">
                 <select
                   aria-label="Month"
                   value={view.month}
@@ -300,7 +294,7 @@ export function DateRangePicker({
                     }));
                     setHoverDate(null);
                   }}
-                  className="h-8 min-w-0 border border-border-strong bg-surface px-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-foreground outline-none focus-visible:border-accent"
+                  className="h-9 min-w-0 rounded-lg border border-border-strong bg-surface-2 px-2 text-xs text-foreground outline-none focus-visible:border-accent"
                 >
                   {MONTH_NAMES.map((month, index) => (
                     <option key={month} value={index}>
@@ -318,7 +312,7 @@ export function DateRangePicker({
                     }));
                     setHoverDate(null);
                   }}
-                  className="h-8 border border-border-strong bg-surface px-1.5 font-mono text-[10px] font-medium tracking-[0.04em] text-foreground outline-none focus-visible:border-accent"
+                  className="h-9 rounded-lg border border-border-strong bg-surface-2 px-2 text-xs text-foreground outline-none focus-visible:border-accent"
                 >
                   {years.map((year) => (
                     <option key={year} value={year}>
@@ -337,17 +331,17 @@ export function DateRangePicker({
                   );
                   setHoverDate(null);
                 }}
-                className="flex size-8 shrink-0 items-center justify-center border border-border-strong bg-surface text-foreground transition-colors hover:border-accent hover:bg-accent-soft"
+                className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-2 text-muted transition-colors hover:bg-surface-3 hover:text-foreground"
               >
-                <ChevronRight className="size-3.5" aria-hidden="true" />
+                <ChevronRight aria-hidden="true" />
               </button>
             </div>
 
-            <div className="mt-3 grid grid-cols-7 gap-1">
+            <div className="mt-4 grid grid-cols-7 gap-1">
               {WEEKDAY_LABELS.map((label) => (
                 <span
                   key={label}
-                  className="py-1 text-center font-mono text-[9px] font-medium uppercase tracking-[0.08em] text-muted"
+                  className="py-1 text-center text-xs text-muted"
                 >
                   {label}
                 </span>
@@ -364,7 +358,7 @@ export function DateRangePicker({
                     <span
                       key={`blank-${index}`}
                       aria-hidden="true"
-                      className="h-9 sm:h-10"
+                      className="h-10"
                     />
                   );
                 }
@@ -393,12 +387,12 @@ export function DateRangePicker({
                     : "";
 
                 const stateClass = isEndpoint
-                  ? "border-foreground bg-accent-fill font-semibold text-accent-fill-fg"
+                  ? "border-accent-fill bg-accent-fill font-medium text-accent-fill-fg focus-visible:outline-foreground"
                   : isInRange
-                    ? "border-transparent bg-accent-soft text-foreground hover:border-accent"
+                    ? "border-transparent bg-accent-soft text-foreground hover:border-border-strong"
                     : isToday
-                      ? "border-accent bg-surface text-foreground hover:bg-surface-2"
-                      : "border-transparent bg-transparent text-foreground hover:border-border-strong hover:bg-surface-2";
+                      ? "border-border-strong bg-surface-2 text-foreground hover:bg-surface-3"
+                      : "border-transparent text-foreground hover:bg-surface-2";
 
                 return (
                   <button
@@ -414,7 +408,7 @@ export function DateRangePicker({
                     onFocus={() => {
                       if (anchor) setHoverDate(cell.dateKey);
                     }}
-                    className={`flex h-9 w-full items-center justify-center border font-mono text-[11px] tabular-nums transition-colors focus-visible:outline-foreground sm:h-10 ${stateClass}`}
+                    className={`flex h-10 w-full items-center justify-center rounded-lg border text-[13px] tabular-nums transition-colors ${stateClass}`}
                   >
                     {cell.day}
                   </button>
@@ -422,8 +416,8 @@ export function DateRangePicker({
               })}
             </div>
 
-            <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-2.5">
-              <span className="font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-muted">
+            <div className="mt-4 flex items-center justify-between gap-3 border-t border-border pt-3">
+              <span className="text-xs text-muted">
                 {anchor ? "Pick an end date" : "Pick a start date"}
               </span>
               <button
@@ -434,7 +428,7 @@ export function DateRangePicker({
                   setView({ year: now.getFullYear(), month: now.getMonth() });
                   setHoverDate(null);
                 }}
-                className="font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-accent underline-offset-2 hover:underline"
+                className="text-xs font-medium text-foreground transition-colors hover:text-accent"
               >
                 Today
               </button>
@@ -443,19 +437,19 @@ export function DateRangePicker({
         ) : null}
       </div>
 
-      <div className="mt-3 min-h-[18px] text-[11px]">
+      <div className="mt-3 min-h-4 text-xs">
         {error ? (
           <p
             id="date-range-error"
-            className="flex items-center gap-1.5 font-medium text-danger"
+            className="flex items-center gap-1.5 text-danger"
             role="alert"
           >
-            <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
+            <AlertCircle aria-hidden="true" />
             {error}
           </p>
         ) : (
           <p id="date-range-hint" className="flex items-center gap-1.5 text-muted">
-            <Globe2 className="size-3.5 shrink-0 text-accent" aria-hidden="true" />
+            <Globe2 aria-hidden="true" />
             Shown in your local timezone; Twitch queries use UTC.
           </p>
         )}

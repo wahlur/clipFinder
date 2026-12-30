@@ -32,40 +32,43 @@ export function SelectionBar({
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-foreground bg-surface shadow-[0_-10px_28px_-22px_rgb(0_0_0_/_0.55)]"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface shadow-[0_-8px_24px_rgb(0_0_0_/_0.18)]"
       role="region"
       aria-label="Clip URL export"
     >
-      <div className="animate-enter mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+      <div className="animate-enter mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-start gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center border border-foreground bg-accent-fill font-mono text-sm font-semibold text-accent-fill-fg tabular-nums">
-            {selectedCount}
-          </span>
+          {hasSelection ? (
+            <span className="cf-live-dot mt-2" aria-hidden="true" />
+          ) : null}
           <div className="min-w-0">
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-foreground">
+            <p className="text-sm font-medium text-foreground">
               <span className="tabular-nums">{selectedCount}</span> clip
               {selectedCount === 1 ? "" : "s"} selected
-              <span className="text-muted"> / </span>
-              <span className="tabular-nums text-muted">{loadedCount} loaded</span>
+              <span className="font-normal text-muted">
+                {" "}
+                · <span className="tabular-nums">{loadedCount}</span> loaded
+              </span>
             </p>
-            <p className="mt-1 hidden text-[11px] leading-4 text-muted sm:block">
+            <p className="mt-1 hidden text-xs text-muted sm:block">
               Copy standard Twitch URLs for your preferred batch downloader.
             </p>
             <div className="mt-1 min-h-4" aria-live="polite">
               {notice ? (
-                <p className="flex items-start gap-1.5 text-[11px] leading-4 text-foreground">
+                <p
+                  className={`flex items-start gap-1.5 text-xs leading-5 ${
+                    notice.tone === "error" ? "text-danger" : "text-muted-strong"
+                  }`}
+                >
                   {notice.tone === "success" ? (
-                    <Check className="mt-0.5 size-3 shrink-0 text-accent" aria-hidden="true" />
+                    <Check className="mt-0.5" aria-hidden="true" />
                   ) : (
-                    <AlertTriangle
-                      className="mt-0.5 size-3 shrink-0 text-danger"
-                      aria-hidden="true"
-                    />
+                    <AlertTriangle className="mt-0.5" aria-hidden="true" />
                   )}
                   <span>{notice.message}</span>
                 </p>
               ) : (
-                <p className="hidden font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-muted sm:block">
+                <p className="hidden text-xs text-muted sm:block">
                   Selection stays intact while you sort, filter, group, or load more.
                 </p>
               )}
@@ -78,9 +81,9 @@ export function SelectionBar({
             type="button"
             onClick={onCopySelected}
             disabled={!hasSelection || busy}
-            className="cf-btn cf-btn-primary h-9 flex-1 px-3.5 text-xs sm:flex-none"
+            className="cf-btn cf-btn-primary h-10 flex-1 px-4 text-[13px] sm:flex-none"
           >
-            <Copy className="size-3.5" aria-hidden="true" />
+            <Copy aria-hidden="true" />
             <span className="hidden sm:inline">Copy selected URLs</span>
             <span className="sm:hidden">Copy selected</span>
           </button>
@@ -88,9 +91,9 @@ export function SelectionBar({
             type="button"
             onClick={onCopyLoaded}
             disabled={busy}
-            className="cf-btn cf-btn-secondary h-9 flex-1 px-3.5 text-xs sm:flex-none"
+            className="cf-btn cf-btn-secondary h-10 flex-1 px-4 text-[13px] sm:flex-none"
           >
-            <ListChecks className="size-3.5" aria-hidden="true" />
+            <ListChecks aria-hidden="true" />
             <span className="hidden sm:inline">Copy all loaded URLs</span>
             <span className="sm:hidden">Copy all</span>
           </button>
@@ -100,9 +103,9 @@ export function SelectionBar({
               onClick={onClear}
               aria-label="Clear selection"
               title="Clear selection"
-              className="flex size-9 shrink-0 items-center justify-center border border-border-strong bg-surface text-muted transition-colors hover:border-danger hover:text-danger"
+              className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border-strong bg-surface-2 text-muted transition-colors hover:bg-surface-3 hover:text-foreground"
             >
-              <X className="size-3.5" aria-hidden="true" />
+              <X aria-hidden="true" />
             </button>
           ) : null}
         </div>

@@ -16,10 +16,10 @@ export default function ErrorBoundary({
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col items-center px-4 py-24 text-center">
-      <span className="flex size-11 items-center justify-center border border-foreground bg-surface text-foreground">
-        <AlertTriangle className="size-5" aria-hidden="true" />
+      <span className="flex size-10 items-center justify-center rounded-full bg-surface-2 text-muted">
+        <AlertTriangle aria-hidden="true" />
       </span>
-      <h1 className="mt-5 text-2xl font-semibold tracking-tight text-foreground">
+      <h1 className="mt-5 text-2xl font-medium text-foreground">
         Something went wrong
       </h1>
       <p className="mt-2 max-w-md text-sm leading-6 text-muted">
@@ -32,9 +32,9 @@ export default function ErrorBoundary({
       <button
         type="button"
         onClick={reset}
-        className="cf-btn cf-btn-primary mt-6 h-10 px-4 text-sm"
+        className="cf-btn cf-btn-primary mt-6 h-11 px-5 text-sm"
       >
-        <RotateCcw className="size-4" aria-hidden="true" />
+        <RotateCcw aria-hidden="true" />
         Try again
       </button>
     </div>

@@ -631,21 +631,22 @@ attacker-controlled host.
 
 ## Design and behavior notes
 
-- “Broadcast contact sheet” identity rendered in black with bright purple accents:
-  soft violet-charcoal in the default (light) theme, pure black in the dark
-  theme, bright purple (`#B45CFF` / `#B564FF`) reserved for action/live/selection
-  states, lavender-white text, Anton display type, Archivo UI text, IBM Plex
-  Mono metadata, hard rules, tally squares, timecode ticks, halftone dot
-  texture, offset purple shadows, and flat editorial cards. Full decisions live
-  in `DESIGN_SYSTEM.md`; the workflow lives in `DESIGN_WORKFLOW.md`.
-- No gradients, glassmorphism, blurred glows, pill clusters, or marquee motion.
-  Motion is CSS-only and respects `prefers-reduced-motion`. Theme tokens and
-  shared controls (`cf-label`, `cf-input`, `cf-btn`, `cf-chip`, `cf-outline`,
-  `cf-ruler`, `cf-skeleton`) live in `src/app/globals.css`.
-- Primary contrast pairs: lavender-white on soft black 18:1+, lavender-white on
-  pure black 19:1+, muted copy 8:1+, and near-black on bright purple fill 5.6:1+.
-  Active chips and selections use the bright purple fill with dark text; purple
-  text accents are never placed on purple fills.
+- Nocturnal broadcast-archive direction (unslop pass; unslop by Damir Sokolovsky,
+  CC BY 4.0): neutral graphite surfaces in default soft-black (`#141416`) and
+  midnight (`#0D0D0F`) themes, one restrained violet accent (`#B79BFF` fill with
+  dark ink), quiet hairlines, sentence-case Archivo UI type, IBM Plex Mono only
+  for figures/meta, 8–16px control/panel radii, and soft neutral depth. Full
+  decisions live in `DESIGN_SYSTEM.md`; the workflow lives in
+  `DESIGN_WORKFLOW.md`.
+- Removed decorative slop: no gradients, glassmorphism, glows, colored offset
+  shadows, dot/hatch textures, ruler ticks, barcodes, crop marks, equalizers,
+  pulsing dots, uppercase tracked labels, all-caps display type, or looping
+  motion. Theme tokens and shared controls (`cf-label`, `cf-input`, `cf-btn`,
+  `cf-chip`, `cf-skeleton`) live in `src/app/globals.css`.
+- Primary contrast pairs: body ink on graphite 15:1+, muted copy 6.3:1+, accent
+  text 7.6:1+, and near-black on the violet accent fill ≈8:1. Accent fills are
+  limited to the primary action, selection states, active calendar endpoints, and
+  a small live tally; active chips use a neutral raised surface + hairline.
 - Selection is independent of sorting, filtering, and pagination, so the export
   bar count stays stable while the visible result set changes. Group collapse is
   keyed by the stable channel group key, so it also survives sort and filter

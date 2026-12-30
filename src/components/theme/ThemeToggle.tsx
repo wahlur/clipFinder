@@ -66,7 +66,7 @@ export function ThemeToggle() {
       onClick={toggleTheme}
       aria-label={label}
       title={label}
-      className="flex size-9 shrink-0 items-center justify-center border border-border-strong bg-surface text-foreground transition-colors duration-150 hover:border-accent hover:bg-accent-fill hover:text-accent-fill-fg"
+      className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border-strong bg-surface text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-foreground"
     >
       <Moon className="size-4 dark:hidden" aria-hidden="true" />
       <Sun className="hidden size-4 dark:block" aria-hidden="true" />

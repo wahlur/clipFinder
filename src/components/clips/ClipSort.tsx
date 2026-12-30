@@ -36,9 +36,9 @@ export function ClipSort({
       <div>
         <label
           htmlFor="clip-sort"
-          className="mb-1.5 flex items-center gap-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-muted"
+          className="mb-1.5 flex items-center gap-1.5 text-xs text-muted"
         >
-          <ArrowUpDown className="size-3 text-accent" aria-hidden="true" />
+          <ArrowUpDown aria-hidden="true" />
           Sort
         </label>
         <div className="relative">
@@ -46,7 +46,7 @@ export function ClipSort({
             id="clip-sort"
             value={sort}
             onChange={(event) => onSortChange(event.target.value as SortOption)}
-            className="cf-input h-10 w-auto min-w-44 appearance-none pr-9 text-xs font-medium"
+            className="cf-input h-10 w-auto min-w-44 appearance-none pr-9 text-[13px]"
           >
             {SORT_ORDER.map((value) => (
               <option key={value} value={value}>
@@ -55,7 +55,7 @@ export function ClipSort({
             ))}
           </select>
           <ChevronDown
-            className="pointer-events-none absolute right-3 top-1/2 size-3.5 -translate-y-1/2 text-muted"
+            className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted"
             aria-hidden="true"
           />
         </div>
@@ -71,9 +71,9 @@ export function ClipSort({
             ? "Switch to another sort to group by channel"
             : undefined
         }
-        className="cf-chip h-10 px-4 text-[11px]"
+        className="cf-btn cf-btn-secondary h-10 px-4 text-[13px]"
       >
-        <Tv className="size-3.5" aria-hidden="true" />
+        <Tv aria-hidden="true" />
         Group by channel
       </button>
     </div>

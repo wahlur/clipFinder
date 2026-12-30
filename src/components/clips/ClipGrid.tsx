@@ -50,8 +50,6 @@ function ClipGridComponent({
   onLoadAll,
   onStopLoadAll,
 }: ClipGridProps) {
-  // Grouping is only recomputed when the displayed clips or the mode change,
-  // not on every selection or parent render.
   const groups = useMemo(
     () =>
       groupByChannel && !loading && clips.length > 0
@@ -110,40 +108,37 @@ function ClipGridComponent({
                     aria-expanded={!collapsed}
                     aria-controls={collapsed ? undefined : panelId}
                     title="Calendar week (Monday–Sunday, UTC)"
-                    className="flex w-full items-center gap-3 border border-foreground bg-surface px-3 py-2.5 text-left transition-colors hover:bg-surface-2"
+                    className="flex w-full items-center gap-3 rounded-lg border border-border bg-surface px-4 py-3 text-left transition-colors hover:bg-surface-2"
                   >
                     <span className="sr-only">
                       {collapsed ? "Expand" : "Collapse"} clips for this week.
                     </span>
                     <ChevronDown
-                      className={`size-4 shrink-0 text-muted transition-transform duration-200 ${
+                      className={`text-muted transition-transform duration-150 ${
                         collapsed ? "-rotate-90" : ""
                       }`}
                       aria-hidden="true"
                     />
-                    <span className="flex size-7 shrink-0 items-center justify-center border border-foreground bg-accent-fill font-mono text-[10px] font-semibold text-accent-fill-fg">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-muted">
-                        Week
-                      </span>
-                      <span className="block text-sm font-bold uppercase leading-[1.2] tracking-[0.02em] text-foreground">
+                      <span className="block text-[15px] font-medium leading-5 text-foreground">
                         {group.label}
                       </span>
+                      <span className="block text-xs text-muted">
+                        Week · top clips by views
+                      </span>
                     </span>
-                    <span className="shrink-0 border border-border px-2 py-1 text-right font-mono text-[9px] font-medium uppercase tracking-[0.08em] text-muted tabular-nums">
+                    <span className="shrink-0 text-right text-xs text-muted tabular-nums">
                       {group.clips.length} clip
                       {group.clips.length === 1 ? "" : "s"}
                       <span className="hidden sm:inline">
                         {" "}
-                        / top {formatViews(group.topViews)} views
+                        · top {formatViews(group.topViews)} views
                       </span>
                     </span>
                   </button>
                 </h3>
                 {collapsed ? (
-                  <p className="border border-dashed border-border-strong px-4 py-3 text-[11px] text-muted">
+                  <p className="rounded-lg border border-dashed border-border px-4 py-3 text-xs text-muted">
                     {group.clips.length} clip
                     {group.clips.length === 1 ? "" : "s"} hidden. Expand to view
                     them.
@@ -176,30 +171,25 @@ function ClipGridComponent({
                     onClick={() => onToggleGroup(group.key)}
                     aria-expanded={!collapsed}
                     aria-controls={collapsed ? undefined : panelId}
-                    className="flex w-full items-center gap-3 border border-foreground bg-surface px-3 py-2.5 text-left transition-colors hover:bg-surface-2"
+                    className="flex w-full items-center gap-3 rounded-lg border border-border bg-surface px-4 py-3 text-left transition-colors hover:bg-surface-2"
                   >
                     <span className="sr-only">
                       {collapsed ? "Expand" : "Collapse"} clips from this channel.
                     </span>
                     <ChevronDown
-                      className={`size-4 shrink-0 text-muted transition-transform duration-200 ${
+                      className={`text-muted transition-transform duration-150 ${
                         collapsed ? "-rotate-90" : ""
                       }`}
                       aria-hidden="true"
                     />
-                    <span className="flex size-7 shrink-0 items-center justify-center border border-foreground bg-accent-fill font-mono text-[10px] font-semibold text-accent-fill-fg">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-muted">
-                        Channel
-                      </span>
-                      <span className="block truncate text-sm font-bold uppercase tracking-[0.02em] text-foreground">
+                      <span className="block truncate text-[15px] font-medium leading-5 text-foreground">
                         {group.broadcasterName}
                       </span>
+                      <span className="block text-xs text-muted">Channel</span>
                     </span>
                     <span
-                      className="shrink-0 border border-border px-2 py-1 font-mono text-[9px] font-medium uppercase tracking-[0.08em] text-muted tabular-nums"
+                      className="shrink-0 text-xs text-muted tabular-nums"
                       title="Currently visible clips from this channel"
                     >
                       {group.clips.length} shown
@@ -207,9 +197,10 @@ function ClipGridComponent({
                   </button>
                 </h3>
                 {collapsed ? (
-                  <p className="border border-dashed border-border-strong px-4 py-3 text-[11px] text-muted">
-                    {group.clips.length} clip{group.clips.length === 1 ? "" : "s"} hidden.
-                    Expand to view them.
+                  <p className="rounded-lg border border-dashed border-border px-4 py-3 text-xs text-muted">
+                    {group.clips.length} clip
+                    {group.clips.length === 1 ? "" : "s"} hidden. Expand to view
+                    them.
                   </p>
                 ) : (
                   <div id={panelId} className={GRID_CLASS}>
@@ -226,24 +217,24 @@ function ClipGridComponent({
         </div>
       )}
 
-      <div className="mt-8 flex flex-col items-center gap-3 border-t border-foreground pt-5">
+      <div className="mt-10 flex flex-col items-center gap-3 border-t border-border pt-6">
         {hasMore ? (
           <div className="flex flex-wrap items-center justify-center gap-2">
             <button
               type="button"
               onClick={onLoadMore}
               disabled={loadingMore || loadingAll}
-              className="cf-btn cf-btn-secondary h-10 px-5 text-xs"
+              className="cf-btn cf-btn-secondary h-10 px-4 text-[13px]"
             >
               {loadingMore ? (
                 <>
-                  <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                  <Loader2 className="animate-spin" aria-hidden="true" />
                   Loading more clips…
                 </>
               ) : (
                 <>
                   Load more clips
-                  <ChevronDown className="size-3.5" aria-hidden="true" />
+                  <ChevronDown aria-hidden="true" />
                 </>
               )}
             </button>
@@ -252,17 +243,17 @@ function ClipGridComponent({
                 <button
                   type="button"
                   disabled
-                  className="cf-btn cf-btn-primary h-10 px-5 text-xs disabled:opacity-80"
+                  className="cf-btn cf-btn-primary h-10 px-4 text-[13px] disabled:opacity-80"
                 >
-                  <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                  <Loader2 className="animate-spin" aria-hidden="true" />
                   Loading all clips…
                 </button>
                 <button
                   type="button"
                   onClick={onStopLoadAll}
-                  className="cf-btn cf-btn-secondary h-10 px-4 text-xs"
+                  className="cf-btn cf-btn-secondary h-10 px-4 text-[13px]"
                 >
-                  <X className="size-3.5" aria-hidden="true" />
+                  <X aria-hidden="true" />
                   Stop
                 </button>
               </>
@@ -271,26 +262,28 @@ function ClipGridComponent({
                 type="button"
                 onClick={onLoadAll}
                 disabled={loadingMore}
-                className="cf-btn cf-btn-primary h-10 px-5 text-xs"
+                className="cf-btn cf-btn-primary h-10 px-4 text-[13px]"
               >
-                <ChevronsDown className="size-3.5" aria-hidden="true" />
+                <ChevronsDown aria-hidden="true" />
                 Load all clips
               </button>
             )}
           </div>
         ) : (
-          <p className="font-mono text-[9px] font-medium uppercase tracking-[0.12em] text-muted">
+          <p className="text-xs text-muted">
             No further pages reported by Twitch for this search
           </p>
         )}
-        <p
-          className="font-mono text-[9px] font-medium uppercase tracking-[0.12em] text-muted"
-          aria-live="polite"
-        >
+        <p className="text-xs text-muted" aria-live="polite">
           Showing{" "}
-          <span className="text-foreground tabular-nums">{clips.length}</span> of{" "}
-          <span className="text-foreground tabular-nums">{totalCount}</span> filtered
-          clips
+          <span className="font-medium text-foreground tabular-nums">
+            {clips.length}
+          </span>{" "}
+          of{" "}
+          <span className="font-medium text-foreground tabular-nums">
+            {totalCount}
+          </span>{" "}
+          filtered clips
         </p>
       </div>
     </div>

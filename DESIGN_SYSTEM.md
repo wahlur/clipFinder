@@ -1,346 +1,298 @@
 # ClipFinder Design System
 
-## 1. Visual direction — “Broadcast Contact Sheet”
+Direction and craft pass informed by **unslop** by Damir Sokolovsky
+([@heydamir](https://x.com/heydamir)), CC BY 4.0.
 
-ClipFinder is a working tool for finding the moment, cutting it out of the noise, and
-copying the link. The interface is designed like a **late-night broadcast desk crossed
-with a printer’s contact sheet**, rendered in **black with bright purple accents**:
-soft violet-charcoal in the default theme, pure black in dark mode, electric violet
-for anything live or actionable, lavender-white type, heavy condensed headlines,
-monospaced index metadata, ruled ledgers, timecode ticks, crop marks, and hard offset
-shadows.
+## Direction
 
-It should feel like a small independent studio’s clip archive — opinionated, tactile,
-and legible — not a generic SaaS dashboard and not a blurred neon “AI” landing page.
+- **Product:** a fast Twitch clip search and URL export desk: search up to nine
+  channels, filter/sort/group the clips, select the moments worth keeping, copy
+  their standard Twitch URLs.
+- **Character:** exact, nocturnal, quietly technical.
+- **World:** a broadcast archive at night — neutral graphite panels, soft hairlines,
+  cool paper-like metadata, one violet tally light.
+- **Moments:** the clip thumbnails themselves (real Twitch imagery carries the color),
+  plus a restrained violet accent on the primary action, selected cards/ranges, and
+  live tally.
+- **Signature:** a small square violet tally mark used only for live/selected states,
+  and one mono meta line for clip figures (duration, views, dates, counts).
 
 ### Principles
 
-1. **The tool is the hero.** The query builder sits beside the headline, not buried
-   below three marketing sections. Search, results, selection, and export are always
-   one glance apart.
-2. **Print, not glass.** Solid black/violet surfaces, 1px rules, solid fills, square
-   corners, and offset print-style shadows replace translucency, blur, and gradients.
-3. **Type does the decoration.** Anton (display) + Archivo (UI/body) + IBM Plex Mono
-   (metadata) create hierarchy without illustration or effects.
-4. **Bright purple means action or live state.** Violet is reserved for primary CTAs,
-   the live tally, active chips, selection markers, rank badges, focus, and offset
-   print shadows. It is never used as a low-contrast wash behind body copy.
-5. **Metadata is visible.** Channel, creator, duration, views, dates, counts, and
-   feed status are set in mono uppercase like a slate or tape label.
-6. **Deliberate motion only.** Short rise/fade entrances, a blinking tally, and hover
-   offsets. Motion is CSS-only and fully disabled under `prefers-reduced-motion`.
+1. **Quiet chrome, rich content.** Surfaces are neutral graphite; thumbnails and the
+   user’s selected clips carry the visual energy.
+2. **One accent.** Bright violet (`#B79BFF` fill with `#16111F` ink) marks only the
+   primary action, checked/selected states, active calendar endpoints, and one small
+   live dot. It never fills the whole chrome.
+3. **Sentence case, normal weight.** Hierarchy comes from size and color. One
+   interface family (Archivo) plus a mono partner (IBM Plex Mono) for figures/meta.
+   No tracked uppercase labels, no italic, no display all-caps.
+4. **Surface steps, not shadows.** Dark themes use neutral graphite steps and 1px
+   hairlines. Soft neutral shadows are reserved for floating layers (calendar popover,
+   modal viewer, bottom export bar).
+5. **Motion explains state only.** One 180ms ease-out rise for popovers/modals/tray;
+   140ms color transitions for controls; press scale 0.98. No looping or decorative
+   animation.
 
-### Explicitly avoided
+### Explicitly removed in the unslop pass
 
-- Aurora orbs, blurred gradient blobs, mesh gradients, and animated gradient text.
-- Glassmorphism, translucent docked bars, and backdrop blur.
-- Rotating conic “border beams”, shimmer sweeps, and infinite marquees.
-- Rounded pill buttons/chips, oversized rounded cards, and soft drop-shadow blobs.
-- Serif italic hero clichés, emoji icons, and generic three-feature marketing cards.
-- Low-contrast gray-on-gray monotony, rainbow accents, and blurry neon glow halos.
+- Purple-tinted/neon surfaces, colored offset shadows, violet-filled active chips and
+  glowing count tiles.
+- Anton all-caps headlines, outlined text, uppercase mono labels with wide tracking,
+  bracket section indexes (`[ 01 — CLIP DESK ]`), and numbered ledger cells.
+- Dotted paper texture, hatch fills, crop marks, ruler ticks, equalizer bars, CSS
+  barcode, ghost numerals, and pulsing live dots.
+- `transition-all`, hover lift/scale on cards, staggered card fly-ins, and looping
+  skeleton/animation effects.
+- Marketing headline “Every clip. One clean search.”; the hero now states what the
+  tool does for whom.
 
-## 2. Color system
+## Typography
 
-All colors are CSS custom properties in `src/app/globals.css`, exposed to Tailwind via
-`@theme inline` as `--color-*`. Dark mode is toggled by `.dark` on `<html>`.
+Loaded via `next/font/google` (self-hosted).
 
-### Light / default — “soft black”
+| Family | Role | Token |
+| --- | --- | --- |
+| **Archivo** | Interface, body, buttons, headings, inputs, card copy. Weights 400–600 (500 for emphasis). | `--font-archivo` / `font-sans` |
+| **IBM Plex Mono** | Only figures and meta: views, durations, dates, channel counters, reference IDs. | `--font-plex-mono` / `font-mono` |
+
+Scale in use:
+
+- Hero headline: `2.65rem` mobile → `3.4rem` tablet → `4.25rem` desktop, weight 500,
+  line-height 1.04, tracking -0.03em, max 13ch.
+- Results heading: 28px mobile / 34px desktop, weight 500, line-height 1.25.
+- Section/card headings: 15–16px weight 500; body 13–15px; controls 12–13px; meta 12px.
+- Negative tracking appears only on the 42px+ hero display heading. Small text has
+  zero or normal tracking.
+- Labels and buttons are sentence case. Mono uppercase is gone.
+
+## Color system
+
+Tokens are CSS variables in `src/app/globals.css`, mapped through `@theme inline`.
+
+### Default — soft graphite
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--cf-background` | `#0B0812` | Soft violet-charcoal page |
-| `--cf-surface` | `#130F1D` | Cards, console, panels |
-| `--cf-surface-2` | `#1B1529` | Hover / raised cells |
-| `--cf-surface-3` | `#261D38` | Inputs, thumbnail wells, skeleton base |
-| `--cf-border` | `#362B4D` | Hairline rules |
-| `--cf-border-strong` | `#7C63B0` | Control borders |
-| `--cf-foreground` | `#F7F2FF` | Lavender-white text, rules, inverted fills |
-| `--cf-muted` | `#B3A7CC` | Secondary copy (8.8:1 on bg, 8.4:1 on surface) |
-| `--cf-muted-strong` | `#D9D0EC` | Emphasised metadata |
-| `--cf-accent` | `#C28DFF` | Bright purple text/icons (7.7:1 on surface) |
-| `--cf-accent-strong` | `#D8B4FE` | Accent hover / borders |
-| `--cf-accent-soft` | `#2A1745` | Deep violet block highlight |
-| `--cf-accent-fill` | `#B45CFF` | Bright purple fills (live tally, CTA, active chips, selection) |
-| `--cf-accent-fill-fg` | `#0C0515` | Near-black text/icons on bright purple (5.6:1) |
-| `--cf-danger` | `#FF8FA3` | Validation errors |
-| `--cf-warning` | `#F2C17D` | Notice icons |
-| `--cf-live` | `#B45CFF` | Live tally (alias of signal fill) |
+| `--cf-background` | `#141416` | Page background |
+| `--cf-surface` | `#19191C` | Panels, cards |
+| `--cf-surface-2` | `#222226` | Inputs, raised controls, inner tiles |
+| `--cf-surface-3` | `#2C2C31` | Hover/active surface step, borders of focus |
+| `--cf-border` | `rgb(237 237 240 / 0.10)` | Hairlines |
+| `--cf-border-strong` | `rgb(237 237 240 / 0.18)` | Control borders |
+| `--cf-foreground` | `#EDEDF0` | Primary text |
+| `--cf-muted` | `#A1A1A6` | Secondary/meta text and icons |
+| `--cf-muted-strong` | `#C7C7CD` | Emphasised meta |
+| `--cf-accent` | `#C4A7FF` | Accent text/icons on graphite |
+| `--cf-accent-fill` | `#B79BFF` | Primary action and selection fill |
+| `--cf-accent-fill-fg` | `#16111F` | Ink on accent fill |
+| `--cf-accent-soft` | `#2A2438` | Calendar in-range wash |
+| `--cf-danger` | `#FF8A8A` | Errors and destructive hover |
+| `--cf-warning` | `#E8B170` | Warnings |
+| `--cf-success` | `#4CC38A` | Positive semantics |
 
-### Dark — “pure black”
+### Dark — midnight graphite
 
-| Token | Value | Use |
-| --- | --- | --- |
-| `--cf-background` | `#030207` | Pure violet-black page |
-| `--cf-surface` | `#090611` | Panels and cards |
-| `--cf-surface-2` | `#0F0A1A` | Hover / raised cells |
-| `--cf-surface-3` | `#171024` | Inputs, wells |
-| `--cf-border` | `#281D3D` | Hairlines |
-| `--cf-border-strong` | `#7657B3` | Control borders |
-| `--cf-foreground` | `#FAF7FF` | Lavender-white text |
-| `--cf-muted` | `#B3A6CC` | Secondary copy (9.1:1 on bg, 8.8:1 on surface) |
-| `--cf-muted-strong` | `#DDD3F0` | Emphasised metadata |
-| `--cf-accent` | `#CF9BFF` | Brighter purple text/icons (9.4:1 on surface) |
-| `--cf-accent-strong` | `#E4C7FF` | Accent hover / borders |
-| `--cf-accent-soft` | `#241238` | Deep violet block highlight |
-| `--cf-accent-fill` | `#B564FF` | Bright purple fills |
-| `--cf-accent-fill-fg` | `#090312` | Text on bright purple (6.0:1) |
-| `--cf-danger` | `#FF8FA3` | Validation errors |
-| `--cf-warning` | `#F2C17D` | Notice icons |
+| Token | Value |
+| --- | --- |
+| `--cf-background` | `#0D0D0F` |
+| `--cf-surface` | `#131316` |
+| `--cf-surface-2` | `#1B1B1F` |
+| `--cf-surface-3` | `#25252A` |
+| `--cf-border` | `rgb(242 242 245 / 0.09)` |
+| `--cf-border-strong` | `rgb(242 242 245 / 0.16)` |
+| `--cf-foreground` | `#F2F2F4` |
+| `--cf-muted` | `#9C9CA3` |
+| `--cf-muted-strong` | `#C6C6CC` |
+| `--cf-accent` | `#C4A7FF` |
+| `--cf-accent-fill` | `#B79BFF` |
+| `--cf-accent-fill-fg` | `#14111C` |
+| `--cf-accent-soft` | `#241F33` |
+| `--cf-danger` | `#FF8585` |
 
-Shared tokens:
+Contrast checks: studio ink on graphite 15:1+; muted 6.5:1+; accent text 7.6:1+ on
+surface; accent-fill ink `#16111F` on `#B79BFF` ≈ 8:1. Theme metadata matches
+`#141416` / `#0D0D0F`.
 
-- `--cf-hard-shadow`: `#B45CFF` / `#B564FF` (offset print shadow on console, cards,
-  week/channel headers, viewer, selection tray).
-- `--cf-dot`: subtle halftone dot texture on the page (purple-tinted 7–8%).
-- `--cf-hatch`: violet diagonal hatch for skeleton/stamp surfaces.
-- `--cf-eq-1..5`: equalizer meter bars use `--cf-accent-fill`.
-- Theme metadata (`<meta name="theme-color">`) matches `#0B0812` / `#030207`.
+### Rules
 
-### Contrast rules
+- Surfaces are neutral graphite (no purple-tinted page backgrounds).
+- One accent; active filter/date chips use a neutral surface step + hairline, not
+  accent fill.
+- Semantic colors are toned and used only for meaning.
+- Hairlines are 9–18% white; no colored/neon borders, no hue gradients, no glow.
 
-- Lavender-white on soft black: 18:1+. Lavender-white on pure black: 19.5:1+.
-- Muted copy: 8.8:1+ soft black, 9.1:1+ pure black.
-- Bright purple text (`--cf-accent`) only on dark/surface tokens, never on purple fill.
-- Text on `--cf-accent-fill` must use `--cf-accent-fill-fg`.
-- Do not put muted text on `surface-3`.
+## Spacing, shape, depth
 
-## 3. Typography
+- 4px base scale: 4, 8, 12, 16, 20, 24, 32, 48, 64. Controls 36–40px tall, primary
+  hero actions 44px, page gutters 16/24/32px, max content width `max-w-7xl` (1280).
+- Radii by size: controls/inputs/buttons 8px, chips 6px, cards/tiles 12px, panels and
+  modals 16px, popovers 12px. Nested inner tiles reduce radius where padding allows.
+- Depth: surface steps + hairlines in dark. Neutral soft shadows only on floating
+  layers (`0 16px 40px rgb(0 0 0 / .45)` popover, `0 24px 64px rgb(0 0 0 / .5)` modal,
+  `0 -8px 24px rgb(0 0 0 / .18)` bottom tray). No colored offset shadows.
+- Icons: Lucide only, global 16px box, 1.5 stroke, text-role color, 6–8px gap to label.
+- Layout: header 64px; hero split `minmax(0,1fr) 460px` at `lg` with 40–64px gap;
+  dataset/footer rules span full container; results header uses flex between metadata
+  and sort controls; card grid 1/2/3/4 columns at base/sm/md/xl with 16–20px gaps.
 
-Loaded with `next/font/google` (self-hosted, CSP-safe):
+## Component anatomy
 
-| Family | Role | Token / class |
-| --- | --- | --- |
-| **Anton** | Display: hero headline, result count, empty-state titles, footer mark. Always uppercase, tight leading (0.84–0.92). | `--font-anton` / `font-display` |
-| **Archivo** | UI, body, card titles, buttons, inputs. Weights 400–900. | `--font-archivo` / default sans |
-| **IBM Plex Mono** | Labels, counts, timecode, dates, buttons-small, eyebrows, status. Uppercase, tracking 0.06–0.18em. | `--font-plex-mono` / `font-mono` |
+### Header
 
-Rules:
+- Sticky, solid `bg-background`, 1px bottom hairline. Left: flat clapperboard glyph in
+  accent + **ClipFinder** wordmark in Archivo 17px/600. Right: neutral secondary
+  “Search clips” button (Search icon), 36px square theme toggle. No live pill, no top
+  accent bar, no gradient logo tile, no navigation links.
 
-- Display headings are uppercase Anton and never letter-spaced positively.
-- Eyebrow labels: mono 10px, weight 600, tracking 0.16em, uppercase, usually prefixed
-  with a small bright-purple square or `[ 01 ]` index.
-- Buttons: Archivo 600 at 12–14px; small utility buttons may use mono uppercase 10px.
-- Numbers (counts, durations, views): always `font-variant-numeric: tabular-nums`.
-- Body copy max width 46–62ch; no center-aligned paragraphs.
+### Hero + search panel
 
-## 4. Spacing, grid, shape
+- Two-column split: left = small violet tally + “Live Twitch clip search”, headline
+  “Search nine Twitch channels at once”, one concise paragraph, and three quiet
+  capability lines with 16px icons. No feature cards, ruler ticks, process steps, or
+  bracket indexes.
+- Right = one rounded-2xl surface panel: “Search parameters” + static violet live dot
+  “Live Twitch API”; Channels section with quiet `N / 9` counter, flat 40px inputs,
+  compact round remove buttons, secondary “Add channel”; Date range section with
+  presets, single calendar trigger, helper text; footer error alert, helper copy, and
+  full-width 44px violet primary “Search clips”.
+- Below: quiet 4-column definition list (Channels / Source / Window / Mode) separated
+  by a top hairline, then one explanatory sentence. No dataset card chrome, no
+  equalizer.
 
-- Content max-width: `max-w-7xl` (1280px), gutters `px-4 / sm:px-6 / lg:px-8`.
-- Desktop hero: 12-column feel via `grid lg:grid-cols-[minmax(0,1fr)_460px]` with
-  `gap-10 lg:gap-12 xl:gap-16`.
-- Vertical rhythm: 8px base; section padding 40–64px; panel padding 16–24px.
-- **Corners:** 0–2px only. No pill or large-radius geometry. Avatars/dots are square.
-- **Borders:** 1px `border` for hairlines, 1px `border-strong`/`foreground` for controls
-  and panels. Section dividers use `border-b border-foreground` (2px only for export
-  tray and footer top).
-- **Offset shadows:** `box-shadow: 4px 4px 0 var(--cf-hard-shadow)` on hover cards and
-  viewer; `6px 6px 0` on the query console. Never blurred glows.
-- **Texture:** page-level halftone dot field (`body` background-image) plus 1px rules.
-  No full-screen grid overlay or blob background.
-- **Motifs:** timecode ruler ticks; `[ 01 ]` section indices; tally square; barcode in
-  footer; diagonal hatch in empty/skeleton states; crop marks on the query console.
+### Date range calendar
 
-## 5. Component anatomy
+- Presets: 32px chips; active state neutral raised surface + hairline.
+- Trigger: 44px+ rounded-lg field showing muted “Start — End” and formatted range
+  (e.g. `Dec 23, 2026 – Dec 29, 2026`) with calendar icon, chevron, hover/focus states.
+- Popover: 360px rounded-xl graphite panel with soft neutral shadow; previous/next
+  month 36px buttons; month/year selects; Monday-first weekday labels in sentence
+  case; 6×7 grid of 40px rounded-lg day buttons. Endpoints violet (`accent-fill`),
+  in-between days `accent-soft`, today hairline border. Footer helper “Pick a start
+  date / Pick an end date” + “Today”. Escape/outside click/blur close; Escape and
+  range completion restore focus to trigger.
 
-### Masthead (`Header`)
+### Results
 
-- Sticky, solid page color, 68px tall, 3px bright-purple top bar, 1px lavender bottom
-  rule.
-- Left: bright-purple square clapperboard tile with offset shadow + Anton “CLIPFINDER”
-  wordmark + mono subline “TWITCH CLIP INDEX / DESK 01”.
-- Right: optional live tally text (`HELIX LIVE`, mono, lg+), rectangular primary CTA
-  “Search clips”, square `ThemeToggle`. No navigation links.
+- Eyebrow “Results”; heading count (`19 clips`) + inline muted “from 2 channels”;
+  one meta line (`19 clips loaded · 2 of 2 channels with clips · 2 filters active`);
+  quiet inline summary items (`2 with clips`, `1 with more pages`, `Sort: …`,
+  `Grouped by week`); status row with tiny live dot (`Live Twitch data`,
+  `More clips available`); info notes with 16px Info icons. No bordered ledger cells
+  or uppercase tracking.
+- Sort: 40px select and secondary “Group by channel” button (pressed = neutral raised
+  surface + inset highlight). Weekly sort disables the channel group button.
+- Filters: rounded-2xl surface panel; 32px chips (active = raised neutral + hairline;
+  counts as quiet mono text); secondary selection buttons with 36px height; quiet
+  “N selected” meta; helper copy. No glowing counts.
+- Empty/failed states: dashed hairline rounded-2xl surface panel, 40px icon circle,
+  title 20px/500, 14px body copy, one action (primary for start, secondary for retry/
+  adjust/filter reset).
+- Load controls: secondary “Load more clips”, accent-filled “Load all clips”, loading
+  state with spinner + Stop secondary button; quiet mono-free status lines.
 
-### Hero + Query console (`SearchPanel`)
+### Clip card
 
-- Full-width top microbar: `[ 01 — CLIP DESK ]` left, `HELIX FEED / UTC` right.
-- Left column: bright-purple eyebrow; 3-line Anton headline:
-  `EVERY CLIP.` / outlined `ONE CLEAN` / `SEARCH.` with bright-purple period; body copy;
-  three-column ruled feature strip (`01 / 9 CHANNELS`, `02 / NO LOGIN`,
-  `03 / BATCH SELECTION`); mono process line `A / ADD CHANNELS · B / PICK A WINDOW ·
-  C / CUT & COPY`.
-- Right column: **query console** - 1px lavender/foreground border, dark surface, 6px
-  offset bright-purple shadow, inverted light header band with dark mono title and
-  purple live icon. Inside:
-  `01 / CHANNELS` (9-square capacity meter, flat inputs, square remove buttons,
-  dashed "Add channel" button) and `02 / DATE RANGE` (segmented rectangular presets,
-  one `Start — End` trigger box, "NO LIMIT" tag). Active chips use bright-purple
-  fill with near-black text.
-- **Date range calendar popover:** the single trigger box shows mono `START — END`
-  over the formatted range (e.g. `Dec 21, 2026 – Dec 27, 2026`). Opening it reveals a
-  bordered surface popover (`6px` bright-purple offset shadow) with previous/next
-  month buttons, month and year selects, Monday-first weekday header, and a fixed
-  6×7 grid of day buttons. Click a first date to set the draft start (purple selected
-  cell; helper changes to `Pick an end date`), then click a second date to set the
-  sorted range and close the popover. Days between endpoints use `accent-soft`;
-  endpoints use `accent-fill` with dark text; today has a purple border; a `Today`
-  action jumps the view to the current month. Escape, outside click, and blur close
-  the popover; Escape/selection return focus to the trigger. The popover scrolls into
-  view on open and fits inside the 390px viewport.
-- Footer of console: helper copy + full-width bright-purple “Search clips” button.
-- Below hero: **dataset slate** — bordered 4-cell spec table (Channels, Source, Window,
-  Mode) with a live header row and a note row with animated equalizer meter. Replaces
-  the old floating “Dataset” card.
-- Decorative console note below the panel: `FORM 01 — QUERY BUILDER / PRESS ENTER TO
-  ADD A SLOT`.
+- Rounded-xl graphite card with hairline border; selected state uses 1px accent border
+  (no colored shadow/tag).
+- 16:9 thumbnail, lazy image, subtle opacity shift on hover, visible on hover/focus
+  circular play affordance over a 20% dark scrim; 40px dark/55% checkbox control at
+  top-left with 4px nested checkbox; checked = accent fill + dark check; duration chip
+  mono 11px bottom-right.
+- Body padding 16px: channel + mono date meta (12px), two-line title 15px/500, creator
+  line 12px muted, footer hairline with mono views (weekly rank `#N` as neutral
+  keycap) and “Open clip” link.
+- Skeleton: static surface-2 blocks inside the same card radius; no pulse/shimmer.
 
-### Results (`ClipExplorer`)
+### Channel / weekly groups
 
-- Section header: `[ 02 — RESULTS ]` microbar, giant Anton count (`37 CLIPS`,
-  `READY TO SEARCH`), mono “from N channels” tag, and `ClipSort` controls aligned
-  right.
-- Summary `ul`: wrapped ledger cells (gap-px on border background) with mono values.
-- Status tags: flat rectangular 1px bordered tags (`LIVE TWITCH DATA`,
-  `MORE CLIPS AVAILABLE`, `NO FURTHER PAGES`) — no pills.
-- Sort menu includes `Top clips by week` plus the eight existing sorts. Selecting
-  it switches the grid into weekly buckets; `Group by channel` is disabled with a
-  tooltip while weekly sort is active to keep grouping modes unambiguous.
-- Filter panel: flat ink-bordered panel; mono header; channel filters are rectangular
-  `cf-chip` toggles; selection buttons are rectangular secondary `cf-btn`; selected
-  count at right; helper copy below.
-- Live data note: flat bordered strip with purple left rule and mono `LIVE DATA` label.
-- Empty/failed states: foreground-bordered dark panel with a huge ghost index numeral
-  on the right, mono tag, Anton headline, left-aligned copy, and an action button.
+- Quiet rounded-lg surface bar: chevron, 15px/500 name or date range, 12px muted
+  sublabel (`Channel` / `Week · top clips by views`), right-aligned 12px count/top
+  views. Collapse uses `aria-expanded`/`aria-controls`; collapsed note is dashed
+  hairline. No index blocks.
+- Weekly clips sorted by views descending with quiet rank keycaps beside views.
 
-### Weekly top clips (`ClipGrid` week mode)
+### Export tray
 
-- Weeks are Monday–Sunday UTC buckets, newest week first. Headers match channel
-  headers but swap the inverted index block for a bright-purple index block, overline
-  `Week`, a date-range title such as `January 5–11` (or `December 29, 2025 –
-  January 4, 2026`), and a right-hand mono stat (`N clips / top 1.2M views`).
-- Clips inside each week are ordered by view count descending (newest tiebreak)
-  and carry a small bright-purple `#1`, `#2`, … rank badge beside the view count.
-- Collapse uses the same `aria-expanded`/`aria-controls` pattern and stable
-  `week:YYYY-MM-DD` keys. Unusable timestamps fall into a trailing `Unknown date`
-  group. Header buttons carry a UTC calendar-week tooltip.
+- Fixed bottom, solid surface, top hairline, soft neutral upward shadow. Left: small
+  violet tally square only when selection > 0, text “N clip(s) selected · M loaded”,
+  helper copy and `aria-live` notice line. Right: 40px accent “Copy selected URLs”,
+  secondary “Copy all loaded URLs”, 40px square clear button. Mobile hides helper/
+  default reminder and stacks action row; 44px bottom padding on results page.
 
-### Clip card (`ClipCard`)
+### Clip viewer
 
-- Contact-sheet cell: 1px `border-strong` border, dark surface, zero radius.
-- Thumbnail: 16:9, lazy `<img>`, subtle scale (1.04) on hover; center play button is a
-  square bright-purple tile that appears on hover/focus.
-- Top-left selection checkbox: 28px dark square with white border; checked state is
-  bright purple with near-black check. Selected card gains purple border, offset
-  purple shadow, and a small “SELECTED” tape label on the thumbnail.
-- Top-right/bottom-right overlays: mono duration tab on a black chip.
-- Body: mono channel/date line, bold two-line title, mono creator line, ruled footer
-  with view count and `OPEN CLIP ↗`. Hover lifts the card by 2px and applies a 4px
-  bright-purple offset shadow.
-
-### Channel grouping (`ClipGrid`)
-
-- Group header is a full-width bordered channel ledger row: chevron, bright-purple
-  square index (`01`), mono “CHANNEL” caption, bold channel name, mono `N shown` box.
-- Collapsed group shows a dashed bordered hidden-clips note.
-- Grid footer: ruled `Load more clips` secondary button and `Load all clips` primary
-  button (or “No further pages” caption) + mono “Showing X of Y filtered clips”.
-- **Load all clips** repeats the next-page request until healthy cursors run out,
-  requesting only channels that still have a cursor. While running it becomes a
-  disabled `Loading all clips…` control with a `Stop` button and a live status line
-  (`Loading all clips… N loaded so far.`). On finish it announces loaded totals,
-  reveals every loaded clip, skips failed/invalid channels, stops on a no-progress
-  page, and enforces a 25-page safety cap per click. `Load more clips` and `Stop`
-  remain 40px square/rectangular buttons in the same footer cluster.
-
-### Export tray (`SelectionBar`)
-
-- Fixed bottom, solid surface, 2px lavender top border, subtle upward shadow. Not
-  floating, not translucent.
-- Left: bright-purple square count tile, bold “N clip(s) selected / M loaded”, helper
-  copy, and an `aria-live` notice line (or mono reminder).
-- Right: rectangular primary “Copy selected URLs”, secondary “Copy all loaded URLs”,
-  and square clear button. 40px+ targets.
-
-### Clip viewer (`ClipPlayer`)
-
-- Solid dark scrim, zero radius dark modal, 1px lavender border, 8px offset purple
-  shadow.
-- Header band with bright-purple play tile, mono `CLIP VIEWER` label, channel/creator
-  line, and square close button.
-- 16:9 Twitch embed or fallback panel; body with bold title and bordered 5-cell data
-  grid (Channel, Creator, Views, Duration, Created).
-- Footer: selected/unselected helper copy, primary Select clip / Selected button
-  (`aria-pressed`), boxed Open on Twitch link, secondary Close button.
+- Backdrop black/75 (no blur/glass); centered 16px radius graphite modal with 1px
+  hairline and soft neutral shadow. Header: 36px neutral icon tile, “Clip viewer” title,
+  muted channel · creator, 36px close button. Video area 16:9 with hairline. Body:
+  18–20px/500 title, six-column detail grid on desktop (Channel, Creator, Views,
+  Duration, Created spanning two columns) as 12px-radius inner tiles; mobile 2 columns.
+  Footer: helper copy + 40px primary “Select clip/Selected”, secondary “Open on
+  Twitch”, secondary “Close”.
 
 ### Theme toggle
 
-- 36px square, 1px border, surface fill; hover fills bright purple with dark icon.
-  Sun/Moon icons via `dark:` CSS; `aria-label` and `title` swap after hydration.
-  Inline pre-paint script keeps theme flash-free.
+- 36px rounded-lg neutral secondary button; Moon/Sun icons swap via `dark:` classes;
+  hover = surface-2 + foreground; dynamic `aria-label`/`title`; pre-paint script keeps
+  no flash.
 
 ### Footer
 
-- 2px lavender top border, dark surface. Left: mono kicker, large Anton
-  “FIND THE CUT.”, short copy. Right: bright-purple decorative CSS barcode, mono link
-  row. Bottom microbar: “NO DOWNLOAD. URLS ONLY.” / “DESK 01 / 2026”.
+- Top hairline, quiet wordmark + short plain description, sentence-case link row with
+  16px external link icons, bottom “No download. URLs only.” No giant slogan, barcode,
+  uppercase mono microbar.
 
-## 6. Motion
+## Motion
 
-| Motion | Duration / easing | Notes |
-| --- | --- | --- |
-| Hero reveal `.cf-reveal` | 0.5s `cubic-bezier(0.22,1,0.36,1)` backwards, 60–90ms stagger | opacity + 12px rise |
-| Card entrance `.cf-card-in` | 0.45s same ease backwards, 40ms stagger capped at index 11 | opacity + 10px rise |
-| Hover card lift | 180ms ease | translate(-2px,-2px) + 4px offset shadow |
-| Live tally `.cf-live-dot` | 1.8s step blink | square LED |
-| Equalizer `.cf-eq span` | 1.1s ease-in-out alternate | decorative only |
-| Viewer / export tray `.animate-enter` | 180ms ease-out | opacity + 8px rise |
+- Easing: `cubic-bezier(0.22, 1, 0.36, 1)`.
+- `animate-enter` (180ms fade + 4px rise) for calendar popover, viewer modal, export
+  tray.
+- Control transitions: 140–150ms on background, border, color, opacity, transform.
+- Active press scale 0.98 on buttons/chips; no hover lift, no `transition-all`, no
+  looping animations, no staggered card fly-ins.
+- `prefers-reduced-motion: reduce` removes entrance animation and smooth scroll.
 
-`prefers-reduced-motion: reduce` disables all animations, transitions on decorative
-elements, and smooth scrolling.
+## Responsive
 
-## 7. Responsive behavior
+- 1440/1280: 1280px container, 32px gutters, two-column hero (460px search panel),
+  4-column card grid.
+- 1024: two-column hero, 3-column grid; headline clamps via `text-[2.65rem]
+  sm:text-[3.4rem] lg:text-[4.25rem]`, 13ch max so words wrap cleanly.
+- 768: hero stacks; panel full width; 2-column grid; header CTA compact.
+- 390: single column; header 64px with 36px CTA/toggle; hero 42px headline; panel
+  cards 20px padding; filter/date chips wrap; calendar popover fits 324px inside page;
+  export tray hugs bottom with stacked action row (desktop-like buttons hidden helper
+  copy); viewer fills width with 16px inset and internal scroll.
+- No horizontal overflow at 1440/1280/768/390; toggle stays inside viewport; inputs
+  40px height, primary controls 40–44px.
 
-- **1440 / 1280:** hero copy left, 460px query console right; 4-column card grid (xl).
-- **1024:** same two-column hero via `lg`; display headline scales with
-  `clamp(3.2rem, 8.1vw, 7rem)`. 3-column grid (md).
-- **768:** hero stacks; console full width; dataset slate 4 columns; grid 2 columns.
-  Header shows compact CTA.
-- **390:** single column; hero headline min 3.2rem; feature strip stays 3 columns with
-  compact copy; console inputs 44px tall; preset chips wrap; sort/group stack; grid
-  1 column; export tray wraps into two rows with full-width action buttons; viewer
-  fills viewport with 12px inset and internal scroll.
-- Header never wraps or overflows; theme toggle remains top-right; all controls remain
-  keyboard reachable with 2px bright-purple/lavender focus outlines; minimum touch
-  target 36–44px.
+## Accessibility & content
 
-## 8. Content & voice
+- AA contrast verified: body 15.3:1+ on graphite, muted 6.3:1+, accent text 7.6:1+,
+  dark text on accent fill ≈8:1. Semantic error text 6.7:1+.
+- Visible 2px accent focus outline everywhere; accent-fill buttons use dark/foreground
+  outline; all controls keyboard reachable; calendar focus/trap-free dialog with
+  Escape close; group headers `aria-expanded`; export/status lines `aria-live`; sort
+  and filter labels explicitly associated.
+- Copy: plain, specific, sentence case; no exclamation marks, hype, greetings, or
+  trailing periods on short labels/buttons. Functional strings preserved for tests:
+  `Search clips`, `Add channel`, `Ready to search`, `Group by channel`, `Select clip`,
+  `Copied/Selected`, `Copy selected URLs`, `Copy all loaded URLs`, `Load all clips`,
+  `Clips from …`, `Top clips from …`, etc.
+- No removed UI returns: no Phase 4 labels, no header nav links, no clipboard
+  marketing section, no `#roadmap`.
 
-- Terse, broadcast-desk language: “Clip desk”, “Query builder”, “In bin”, “Cut &
-  copy”, “No download. URLs only.” Concrete labels beat slogans.
-- Preserve functional microcopy required by tests and users: “Search clips”,
-  “Add channel”, “Ready to search”, “Group by channel”, “Select clip”, “Selected”,
-  “Copy selected URLs”, “Copy all loaded URLs”, failure/validation messages, and the
-  unlimited custom date range messaging.
-- Never add a “Clipboard export” marketing section, Phase labels, or top-level nav
-  links.
+## Implementation map
 
-## 9. Accessibility
-
-- Minimum AA contrast for all text; measured pairs are documented above.
-- Focus-visible: 2px solid `--color-accent`, 2px offset (`--color-foreground` on
-  bright-purple fills/active chips so the ring stays visible against purple).
-- Native controls for inputs, select, checkboxes, and buttons; `sr-only` labels kept.
-- Toggle button has dynamic `aria-label` + `title`; theme applies before paint.
-- Selection checkbox is wrapped in a label and retains `aria-label`; group headers use
-  `aria-expanded`/`aria-controls`; live regions remain on selection notice, summary
-  counts, and pagination.
-- Reduced-motion support as described in §6.
-- Decorative elements (halftone, barcode, ruler ticks, ghost numerals, equalizer) are
-  `aria-hidden`.
-
-## 10. Implementation map
-
-| Concern | File |
+| Area | Files |
 | --- | --- |
-| Tokens, base, typography, components, motion | `src/app/globals.css` |
-| Fonts, theme script, page shell | `src/app/layout.tsx` |
-| Theme constants/storage/init script | `src/lib/theme/theme.ts` |
-| Masthead, theme toggle, footer | `src/components/layout/Header.tsx`, `src/components/theme/ThemeToggle.tsx`, `src/components/layout/Footer.tsx` |
-| Hero, query console, dataset slate | `src/components/search/SearchPanel.tsx`, `ChannelList.tsx`, `ChannelInput.tsx`, `DateRangePicker.tsx` |
-| Date range calendar helpers | `src/utils/datePicker.ts` |
-| Results orchestration, load-all UI/states | `src/components/ClipExplorer.tsx` |
-| Load-all pagination loop | `src/lib/clips/load-all.ts`, `src/lib/clips/session.ts` |
-| Sort/group, filters, grid, cards, skeleton | `src/components/clips/ClipSort.tsx`, `ClipFilters.tsx`, `ClipGrid.tsx`, `ClipCard.tsx`, `ClipSkeleton.tsx` |
-| Export tray | `src/components/clips/SelectionBar.tsx` |
-| Clip viewer | `src/components/clips/ClipPlayer.tsx` |
-| Test contracts to keep green | `src/app/ui-cleanup.test.ts`, `src/app/clip-management.test.ts`, unit suites |
+| Tokens, base, controls, motion | `src/app/globals.css` |
+| Fonts/theme script/shell | `src/app/layout.tsx`, `src/lib/theme/theme.ts` |
+| Header, toggle, footer | `src/components/layout/Header.tsx`, `src/components/theme/ThemeToggle.tsx`, `src/components/layout/Footer.tsx` |
+| Hero/search/query console | `src/components/search/SearchPanel.tsx`, `ChannelList.tsx`, `ChannelInput.tsx`, `DateRangePicker.tsx`, `src/utils/datePicker.ts` |
+| Results orchestration/states | `src/components/ClipExplorer.tsx` |
+| Toolbar/filter/grid/card/skeleton | `src/components/clips/ClipSort.tsx`, `ClipFilters.tsx`, `ClipGrid.tsx`, `ClipCard.tsx`, `ClipSkeleton.tsx` |
+| Export tray, viewer | `src/components/clips/SelectionBar.tsx`, `ClipPlayer.tsx` |
+| Load-all pagination | `src/lib/clips/load-all.ts`, `src/lib/clips/session.ts` |
+| Loading/error routes | `src/app/loading.tsx`, `src/app/error.tsx` |
+| Tests | `src/utils/*.test.ts`, `src/lib/**/*.test.ts`, `src/app/ui-cleanup.test.ts`, `src/app/clip-management.test.ts` |

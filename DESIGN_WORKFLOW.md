@@ -17,14 +17,20 @@ in `DESIGN_SYSTEM.md`; this file describes how to apply and evolve them.
 
 ## 2. Establish or refine the visual direction
 
-1. Start from the product story (Twitch clip desk / broadcast archive), not from a
-   component-library mood board.
-2. Write the direction into `DESIGN_SYSTEM.md` first: concept, principles, explicit
-   anti-patterns, palette with contrast, type roles, layout, motion, component anatomy,
-   responsive rules, and accessibility.
+1. Start from the product story (Twitch clip search and URL export for people scanning
+   multiple channels), not from a component-library mood board. The current craft pass
+   follows the **unslop** workflow in `.agents/skills/unslop` (credit: unslop by Damir
+   Sokolovsky, CC BY 4.0).
+2. Write the direction into `DESIGN_SYSTEM.md` first: the five-line direction
+   (product, character, world, moments, signature), principles, explicit anti-patterns,
+   palette with contrast, type roles, layout, motion, component anatomy, responsive
+   rules, and accessibility.
 3. Keep the system specific enough that every component decision can be traced to it.
-4. Prefer distinctive typography, composition, and print/broadcast motifs over generic
-   effects (aurora blobs, glassmorphism, gradient washes, pill clusters, border beams).
+4. Put richness into real product material (clip thumbnails, selected ranges) and keep
+   chrome quiet: one accent, neutral graphite surfaces, sentence-case type, calm
+   spacing. Avoid slop effects (purple-tinted/neon chrome, gradient text, colored
+   shadows/glows, glassmorphism, uppercase tracked labels, pill clusters, pulsing or
+   looping motion, decorative textures/barcodes/rulers).
 
 ## 3. Implement
 

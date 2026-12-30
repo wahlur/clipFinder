@@ -40,7 +40,7 @@ export function ClipPlayer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="clip-player-title"
@@ -50,21 +50,19 @@ export function ClipPlayer({
         onClick={onClose}
         aria-label="Close clip viewer"
         tabIndex={-1}
-        className="absolute inset-0 cursor-default bg-black/80"
+        className="absolute inset-0 cursor-default bg-black/75"
       />
 
-      <div className="animate-enter relative z-10 flex max-h-[92vh] w-full max-w-4xl flex-col border border-foreground bg-surface shadow-[8px_8px_0_var(--cf-hard-shadow)]">
-        <div className="flex items-center justify-between gap-3 border-b border-foreground bg-background px-4 py-3">
+      <div className="animate-enter relative z-10 flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_24px_64px_rgb(0_0_0_/_0.5)]">
+        <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="flex size-8 shrink-0 items-center justify-center border border-foreground bg-accent-fill text-accent-fill-fg">
-              <Play className="size-3.5 translate-x-px" fill="currentColor" aria-hidden="true" />
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-muted">
+              <Play className="translate-x-px" fill="currentColor" aria-hidden="true" />
             </span>
             <div className="min-w-0">
-              <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-accent">
-                Clip viewer / 01
-              </p>
-              <p className="mt-1 truncate font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
-                {clip.broadcasterName} / {clip.creatorName}
+              <p className="text-sm font-medium text-foreground">Clip viewer</p>
+              <p className="mt-0.5 truncate text-xs text-muted">
+                {clip.broadcasterName} · {clip.creatorName}
               </p>
             </div>
           </div>
@@ -73,13 +71,13 @@ export function ClipPlayer({
             type="button"
             onClick={onClose}
             aria-label="Close clip viewer"
-            className="flex size-9 shrink-0 items-center justify-center border border-border-strong bg-surface text-foreground transition-colors hover:border-foreground hover:bg-foreground hover:text-background"
+            className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-2 text-muted transition-colors hover:bg-surface-3 hover:text-foreground"
           >
-            <X className="size-4" aria-hidden="true" />
+            <X aria-hidden="true" />
           </button>
         </div>
 
-        <div className="relative aspect-video w-full shrink-0 overflow-hidden border-b border-foreground bg-black">
+        <div className="relative aspect-video w-full shrink-0 overflow-hidden border-b border-border bg-black">
           {clip.embedUrl ? (
             <iframe
               src={clip.embedUrl}
@@ -90,7 +88,6 @@ export function ClipPlayer({
             />
           ) : (
             <div className="absolute inset-0">
-              {/* The thumbnail is only requested when the viewer is opened. */}
               {clip.thumbnailUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -100,17 +97,11 @@ export function ClipPlayer({
                 />
               ) : null}
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/55 px-6 text-center">
-                <span className="flex size-12 items-center justify-center border border-white/40 bg-black/50 text-white">
-                  <Play
-                    className="size-5 translate-x-0.5"
-                    fill="currentColor"
-                    aria-hidden="true"
-                  />
+                <span className="flex size-10 items-center justify-center rounded-full border border-white/30 bg-black/50 text-white">
+                  <Play className="translate-x-0.5" fill="currentColor" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="text-sm font-semibold uppercase tracking-[0.04em] text-white">
-                    Embed unavailable
-                  </p>
+                  <p className="text-sm font-medium text-white">Embed unavailable</p>
                   <p className="mx-auto mt-1.5 max-w-md text-xs leading-5 text-white/65">
                     Twitch did not provide an embeddable player URL for this clip.
                     Use the link below to open it on Twitch.
@@ -121,52 +112,42 @@ export function ClipPlayer({
           )}
         </div>
 
-        <div className="min-h-0 overflow-y-auto p-4 sm:p-6">
+        <div className="min-h-0 overflow-y-auto p-5 sm:p-6">
           <h2
             id="clip-player-title"
-            className="text-lg font-bold leading-6 tracking-[-0.01em] text-foreground sm:text-xl"
+            className="text-lg font-medium leading-6 text-foreground sm:text-xl"
           >
             {clip.title}
           </h2>
 
-          <dl className="mt-4 grid grid-cols-2 gap-px border border-border bg-border sm:grid-cols-5">
-            <div className="bg-surface px-3 py-2.5">
-              <dt className="font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-muted">
-                Channel
-              </dt>
-              <dd className="mt-1.5 truncate text-xs font-semibold text-foreground">
+          <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-6">
+            <div className="rounded-lg bg-surface-2 px-3 py-2.5">
+              <dt className="text-xs text-muted">Channel</dt>
+              <dd className="mt-1 truncate text-xs font-medium text-foreground">
                 {clip.broadcasterName}
               </dd>
             </div>
-            <div className="bg-surface px-3 py-2.5">
-              <dt className="font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-muted">
-                Creator
-              </dt>
-              <dd className="mt-1.5 truncate text-xs font-semibold text-foreground">
+            <div className="rounded-lg bg-surface-2 px-3 py-2.5">
+              <dt className="text-xs text-muted">Creator</dt>
+              <dd className="mt-1 truncate text-xs font-medium text-foreground">
                 {clip.creatorName}
               </dd>
             </div>
-            <div className="bg-surface px-3 py-2.5">
-              <dt className="font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-muted">
-                Views
-              </dt>
-              <dd className="mt-1.5 font-mono text-xs font-medium text-foreground tabular-nums">
+            <div className="rounded-lg bg-surface-2 px-3 py-2.5">
+              <dt className="text-xs text-muted">Views</dt>
+              <dd className="mt-1 font-mono text-xs text-foreground tabular-nums">
                 {formatViews(clip.viewCount)}
               </dd>
             </div>
-            <div className="bg-surface px-3 py-2.5">
-              <dt className="font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-muted">
-                Duration
-              </dt>
-              <dd className="mt-1.5 font-mono text-xs font-medium text-foreground tabular-nums">
+            <div className="rounded-lg bg-surface-2 px-3 py-2.5">
+              <dt className="text-xs text-muted">Duration</dt>
+              <dd className="mt-1 font-mono text-xs text-foreground tabular-nums">
                 {formatDuration(clip.duration)}
               </dd>
             </div>
-            <div className="col-span-2 bg-surface px-3 py-2.5 sm:col-span-1">
-              <dt className="font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-muted">
-                Created
-              </dt>
-              <dd className="mt-1.5 font-mono text-[11px] font-medium text-foreground">
+            <div className="col-span-2 rounded-lg bg-surface-2 px-3 py-2.5">
+              <dt className="text-xs text-muted">Created</dt>
+              <dd className="mt-1 font-mono text-[11px] text-foreground">
                 <LocalDate iso={clip.createdAt} variant="full" />
               </dd>
             </div>
@@ -184,21 +165,21 @@ export function ClipPlayer({
                 type="button"
                 onClick={onToggleSelected}
                 aria-pressed={selected}
-                className="cf-btn cf-btn-primary h-10 px-4 text-xs"
+                className="cf-btn cf-btn-primary h-10 px-4 text-[13px]"
               >
                 {selected ? (
-                  <Check className="size-3.5" aria-hidden="true" />
+                  <Check aria-hidden="true" />
                 ) : (
-                  <Plus className="size-3.5" aria-hidden="true" />
+                  <Plus aria-hidden="true" />
                 )}
                 {selected ? "Selected" : "Select clip"}
               </button>
               {isDemo ? (
                 <span
-                  className="inline-flex h-10 items-center gap-1.5 border border-border-strong bg-surface px-3 text-[10px] font-medium uppercase tracking-[0.06em] text-muted"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border bg-surface-2 px-3 text-xs text-muted"
                   title="Demo clips do not link to live Twitch pages yet."
                 >
-                  <ExternalLink className="size-3.5" aria-hidden="true" />
+                  <ExternalLink aria-hidden="true" />
                   Link after live search
                 </span>
               ) : (
@@ -206,16 +187,16 @@ export function ClipPlayer({
                   href={clip.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="cf-btn cf-btn-secondary h-10 px-4 text-xs"
+                  className="cf-btn cf-btn-secondary h-10 px-4 text-[13px]"
                 >
-                  <ExternalLink className="size-3.5 text-accent" aria-hidden="true" />
+                  <ExternalLink aria-hidden="true" />
                   Open on Twitch
                 </a>
               )}
               <button
                 type="button"
                 onClick={onClose}
-                className="cf-btn cf-btn-secondary h-10 px-4 text-xs"
+                className="cf-btn cf-btn-secondary h-10 px-4 text-[13px]"
               >
                 Close
               </button>
