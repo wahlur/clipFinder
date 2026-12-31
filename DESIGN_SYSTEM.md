@@ -192,6 +192,12 @@ surface; accent-fill ink `#16111F` on `#B79BFF` ≈ 8:1. Theme metadata matches
   surface + inset highlight) in a left-aligned row below the filter panel where the
   old “Live Twitch data” paragraph used to sit; that paragraph is removed. Weekly
   sort disables the channel group button.
+- Title search: rounded-xl surface row immediately below the pagination status
+  block (shown whenever clips are loaded): unlabeled 40px `cf-input` with leading
+  Search icon, `aria-label="Filter clips by title"`, placeholder “Type a title to
+  filter clips…”, inline clear button when non-empty, and muted “N of M clips”
+  count. Filters locally by case-insensitive title substring; empty state “No
+  clips match this title search” with “Clear title search”.
 - Filters: rounded-2xl surface panel; 32px chips (active = raised neutral + hairline;
   counts as quiet mono text); secondary selection buttons with 36px height; quiet
   “N selected” meta; helper copy. No glowing counts.

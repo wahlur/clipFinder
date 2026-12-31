@@ -55,6 +55,10 @@ Implemented:
 - **Sticky search parameters**: on desktop, the channel and date-range controls
   stay pinned in a left rail while clip results scroll beside them. The rail has
   no internal scrolling; the full-width layout is left-aligned in the viewport.
+- **Title search**: once clips are loaded, a search bar under the pagination
+  status filters loaded clips by a case-insensitive title substring. It shows
+  matching/total counts, has a clear button, combines with channel filters and
+  sorting, and never changes the current selection.
 - **Grid**: thumbnail-only cards (no hover previews, autoplay, or video players
   inside the grid), responsive from 1 column on phones to 4 at `xl` and 5 at
   `2xl`.

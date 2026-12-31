@@ -39,6 +39,7 @@ import { SearchIntro, SearchPanel } from "@/components/search/SearchPanel";
 import { ClipSort } from "@/components/clips/ClipSort";
 import { ClipFilters } from "@/components/clips/ClipFilters";
 import { ClipGrid } from "@/components/clips/ClipGrid";
+import { ClipTitleSearch } from "@/components/clips/ClipTitleSearch";
 import { ClipPlayer } from "@/components/clips/ClipPlayer";
 import { SelectedUrlsDialog } from "@/components/clips/SelectedUrlsDialog";
 import { SelectionBar, type CopyNotice } from "@/components/clips/SelectionBar";
@@ -92,6 +93,7 @@ export function ClipExplorer() {
   const [paginationNotice, setPaginationNotice] = useState<string | null>(null);
 
   const [sort, setSort] = useState<SortOption>("most-viewed");
+  const [titleQuery, setTitleQuery] = useState("");
   const [groupByChannel, setGroupByChannel] = useState(false);
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(
     () => new Set(),
@@ -132,8 +134,8 @@ export function ClipExplorer() {
   }, []);
 
   const filteredClips = useMemo(
-    () => filterAndSortClips(clips, activeChannelIds, sort),
-    [clips, activeChannelIds, sort],
+    () => filterAndSortClips(clips, activeChannelIds, sort, titleQuery),
+    [clips, activeChannelIds, sort, titleQuery],
   );
 
   const visibleClips = useMemo(
@@ -284,6 +286,7 @@ export function ClipExplorer() {
     setCollapsedGroups(new Set());
     setVisibleCount(PAGE_SIZE);
     setSort("most-viewed");
+    setTitleQuery("");
     setGroupByChannel(false);
     setLoadingAll(false);
     setLoadingMore(false);
@@ -658,6 +661,7 @@ export function ClipExplorer() {
 
   const searchFailed =
     hasSearched && !searching && clips.length === 0 && searchError !== null;
+  const titleFilter = titleQuery.trim();
 
   const completenessNote =
     hasSearched && !searching && clips.length > 0
@@ -813,6 +817,7 @@ export function ClipExplorer() {
                     </li>
                   ) : null}
                   <li>Sort: {SORT_LABELS[sort]}</li>
+                  {titleFilter ? <li>Title: “{titleFilter}”</li> : null}
                   {groupByChannel ? <li>Grouped by channel</li> : null}
                   {groupByWeek ? <li>Grouped by week</li> : null}
                 </ul>
@@ -894,6 +899,15 @@ export function ClipExplorer() {
               <AlertTriangle className="mt-0.5 text-danger" aria-hidden="true" />
               <span>{paginationError}</span>
             </div>
+          ) : null}
+
+          {clips.length > 0 && !searching ? (
+            <ClipTitleSearch
+              query={titleQuery}
+              resultCount={filteredClips.length}
+              totalCount={clips.length}
+              onChange={setTitleQuery}
+            />
           ) : null}
 
           <div className="mt-8">
@@ -978,21 +992,34 @@ export function ClipExplorer() {
                   <FilterX aria-hidden="true" />
                 </span>
                 <h3 className="mt-4 text-xl font-medium text-foreground">
-                  {activeChannelCount === 0
-                    ? "No channels selected"
-                    : "No clips match these channels"}
+                  {titleFilter
+                    ? "No clips match this title search"
+                    : activeChannelCount === 0
+                      ? "No channels selected"
+                      : "No clips match these channels"}
                 </h3>
                 <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">
-                  Every loaded clip is hidden by the channel filter. Your selected clips
-                  are still kept.
+                  {titleFilter
+                    ? `No loaded clip titles match “${titleFilter}”. Try a different phrase or clear the title search. Your selected clips are still kept.`
+                    : "Every loaded clip is hidden by the channel filter. Your selected clips are still kept."}
                 </p>
-                <button
-                  type="button"
-                  onClick={handleSelectAllChannels}
-                  className="cf-btn cf-btn-secondary mt-6 h-11 px-5 text-sm"
-                >
-                  Show all channels
-                </button>
+                {titleFilter ? (
+                  <button
+                    type="button"
+                    onClick={() => setTitleQuery("")}
+                    className="cf-btn cf-btn-secondary mt-6 h-11 px-5 text-sm"
+                  >
+                    Clear title search
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleSelectAllChannels}
+                    className="cf-btn cf-btn-secondary mt-6 h-11 px-5 text-sm"
+                  >
+                    Show all channels
+                  </button>
+                )}
               </div>
             ) : (
               <ClipGrid

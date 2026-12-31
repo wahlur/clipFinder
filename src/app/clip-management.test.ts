@@ -61,6 +61,21 @@ describe("clip management UI", () => {
     expect(grid).not.toMatch(/onLoadMore/);
   });
 
+  it("filters loaded clips by title from a search bar under pagination status", () => {
+    const explorer = readSource("../components/ClipExplorer.tsx");
+    const titleSearch = readSource("../components/clips/ClipTitleSearch.tsx");
+
+    expect(titleSearch).toMatch(/aria-label="Filter clips by title"/);
+    expect(titleSearch).not.toMatch(/Search clips by title/);
+    expect(titleSearch).toMatch(/Clear title search/);
+    expect(explorer).toMatch(/<ClipTitleSearch/);
+    expect(explorer).toMatch(
+      /filterAndSortClips\(clips, activeChannelIds, sort, titleQuery\)/,
+    );
+    expect(explorer).toMatch(/setTitleQuery\(""\)/);
+    expect(explorer).toMatch(/No clips match this title search/);
+  });
+
   it("shows selected clip URLs from the bottom tray", () => {
     const explorer = readSource("../components/ClipExplorer.tsx");
     const selectionBar = readSource("../components/clips/SelectionBar.tsx");

@@ -7,6 +7,7 @@ import {
   collectSelectedClips,
   filterAndSortClips,
   filterClipsByChannel,
+  filterClipsByTitle,
   groupClipsByBroadcaster,
   groupClipsByWeek,
   sortClips,
@@ -234,6 +235,56 @@ describe("channel filtering", () => {
       "old-alpha",
       "mid-alpha",
     ]);
+  });
+});
+
+describe("title search", () => {
+  const TITLED: Clip[] = [
+    makeClip({ id: "one", title: "Clutch play" }),
+    makeClip({ id: "two", title: "Funny CLUTCH moment" }),
+    makeClip({ id: "three", title: "Opening" }),
+  ];
+
+  it("filters titles case-insensitively and trims the query", () => {
+    expect(ids(filterClipsByTitle(TITLED, "  clutch "))).toEqual([
+      "one",
+      "two",
+    ]);
+    expect(ids(filterClipsByTitle(TITLED, "opening"))).toEqual(["three"]);
+    expect(ids(filterClipsByTitle(TITLED, "missing"))).toEqual([]);
+  });
+
+  it("returns all clips for an empty query and combines with channels and sort", () => {
+    expect(ids(filterClipsByTitle(TITLED, "   "))).toEqual([
+      "one",
+      "two",
+      "three",
+    ]);
+
+    const mixed: Clip[] = [
+      makeClip({
+        id: "b-low",
+        title: "Clutch",
+        broadcasterId: "b2",
+        viewCount: 10,
+      }),
+      makeClip({
+        id: "a-high",
+        title: "Clutch",
+        broadcasterId: "b1",
+        viewCount: 20,
+      }),
+      makeClip({
+        id: "a-other",
+        title: "Other",
+        broadcasterId: "b1",
+        viewCount: 30,
+      }),
+    ];
+
+    expect(
+      ids(filterAndSortClips(mixed, ["b1", "b2"], "most-viewed", "clutch")),
+    ).toEqual(["a-high", "b-low"]);
   });
 });
 

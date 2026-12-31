@@ -197,13 +197,32 @@ export function filterClipsByChannel(
   return clips.filter((clip) => active.has(clip.broadcasterId));
 }
 
+/** Filters loaded clips by a case-insensitive title substring. */
+export function filterClipsByTitle(
+  clips: readonly Clip[],
+  query: string,
+): Clip[] {
+  const needle = query.trim().toLocaleLowerCase();
+  if (!needle) return [...clips];
+  return clips.filter((clip) =>
+    clip.title.toLocaleLowerCase().includes(needle),
+  );
+}
+
 /** Filter first, then sort. Both steps are local and never refetch. */
 export function filterAndSortClips(
   clips: readonly Clip[],
   activeChannelIds: readonly string[],
   sort: SortOption,
+  titleQuery = "",
 ): Clip[] {
-  return sortClips(filterClipsByChannel(clips, activeChannelIds), sort);
+  return sortClips(
+    filterClipsByTitle(
+      filterClipsByChannel(clips, activeChannelIds),
+      titleQuery,
+    ),
+    sort,
+  );
 }
 
 /** Stable identity for a channel: Twitch broadcaster ID first, normalized name second. */
